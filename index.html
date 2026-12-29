@@ -32,9 +32,10 @@ nav button{margin:0;background:none;color:var(--mut)}nav button[aria-current=tru
 <style>:root{--bg:#eaf3ff;--card:#fff;--ink:#0b1f45;--mut:#47608a;--line:#b9d1f5;--act:#0b57d0}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#07183a;--card:#102b63;--ink:#f2f7ff;--mut:#a9c1ea;--line:#2556a8;--act:#ffc61a}}
 h1{border-bottom:5px solid #ffc61a;padding-bottom:6px}nav{border-top:3px solid #ffc61a}</style>
+<style>select,input[type=datetime-local]{width:100%;font:500 18px Cairo,sans-serif;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}summary{margin-top:12px;font-weight:800;cursor:pointer}</style>
 </head><body><main>
 <h1>بوابة الساحة</h1>
-<section id="p0"><div class="box"><div class="m">حاويات في الساحة دلوقتي</div><div class="big" id="in">0</div></div>
+<section id="p0"><button id="inst">📲 ثبّت التطبيق على الموبايل</button><div id="im" role="status"></div><div class="box"><div class="m">حاويات في الساحة دلوقتي</div><div class="big" id="in">0</div></div>
 <div class="g"><div class="box"><div class="m">دخول النهارده</div><b id="di">0</b></div><div class="box"><div class="m">خروج النهارده</div><b id="do">0</b></div></div>
 <h2>الموجود في الساحة</h2><div id="yard">مفيش حاويات.</div></section>
 <section id="p1" hidden><div class="g">
@@ -45,12 +46,18 @@ h1{border-bottom:5px solid #ffc61a;padding-bottom:6px}nav{border-top:3px solid #
 <label class="f">رقم الحاوية<input type="text" id="c" dir="ltr" autocomplete="off" placeholder="ABCU1234567"></label>
 <div id="chk"></div>
 <label class="f">رقم العربية<input type="text" id="t" autocomplete="off"></label>
+<details><summary>بيانات الحاوية (اختياري)</summary>
+<label class="f">المقاس<select id="sz"><option value=""></option><option>20 قدم</option><option>40 قدم</option><option>40 عالية</option><option>45 قدم</option></select></label>
+<label class="f">الحالة<select id="st"><option value=""></option><option>فاضية</option><option>مليانة</option></select></label>
+<label class="f">رقم السيل<input type="text" id="sl"></label><label class="f">اسم السواق<input type="text" id="dr"></label><label class="f">ملاحظات التلف<input type="text" id="dm"></label></details>
 <div class="g"><button id="save">سجّل دخول</button><button id="out" class="s">سجّل خروج</button></div>
 </section>
 <section id="p2" hidden><h2>الكشف <span id="n"></span></h2>
 <input type="text" id="q" placeholder="ابحث برقم الحاوية أو العربية" aria-label="بحث">
 <div id="list">لسه مفيش تسجيلات.</div>
-<button class="s" id="exp" hidden>نزّل الكشف لإكسل</button></section>
+<h2>التقرير</h2><label class="f">من<input type="datetime-local" id="from"></label><label class="f">إلى<input type="datetime-local" id="to"></label>
+<div class="m">سيبهم فاضيين عشان تنزّل كل الحركات.</div><button id="exp" hidden>نزّل التقرير لإكسل</button><div id="rm" role="status"></div>
+<h2>النسخة الاحتياطية</h2><button class="s" id="bk">احفظ نسخة</button><label class="f">استرجع من ملف نسخة<input type="file" id="rs" accept=".json,application/json"></label><div id="bm" role="status"></div></section>
 </main><nav><button aria-current="true">الرئيسية</button><button aria-current="false">تسجيل</button><button aria-current="false">الكشف</button></nav>
 <div id="cam" hidden><video id="vid" playsinline muted></video><div class="g"><button id="snap">📸 صوّر</button><button id="close">إلغاء</button></div></div><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <script>
@@ -101,8 +108,8 @@ lock(true);say('بيسجل…');
 try{const found=await db.collection('entries').where('c','==',c).get(),open=found.docs.find(d=>!d.data().out&&!d.data().noIn),now=Date.now(),id='entries/e'+now+Math.floor(Math.random()*1e4);
 if(!out&&open){say('الحاوية '+c+' متسجلة في الساحة ولسه ماخرجتش.','bad');return lock(false)}
 if(out&&!open&&sure!==c){sure=c;say('مفيش دخول مفتوح للحاوية دي. راجع الرقم، ولو متأكد دوس «سجّل خروج» تاني.','bad');return lock(false)}
-if(!out)await db.doc(id).set({c,t,at:now});else if(open)await db.doc('entries/'+open.id).update({out:now,tOut:t});else await db.doc(id).set({c,t:'',at:now,out:now,tOut:t,noIn:true});
-sure='';say('اتسجل '+(out?'خروج':'دخول')+' الحاوية '+c,'ok');$('c').value=$('t').value='';check();$('vc').textContent='📦 صوّر رقم الحاوية';$('vt').textContent='🚛 صوّر لوحة العربية'}
+if(!out)await db.doc(id).set({c,t,at:now,i:extra()});else if(open)await db.doc('entries/'+open.id).update({out:now,tOut:t,o:extra()});else await db.doc(id).set({c,t:'',at:now,out:now,tOut:t,noIn:true,o:extra()});
+sure='';FIELDS.forEach(f=>$(f).value='');say('اتسجل '+(out?'خروج':'دخول')+' الحاوية '+c,'ok');$('c').value=$('t').value='';check();$('vc').textContent='📦 صوّر رقم الحاوية';$('vt').textContent='🚛 صوّر لوحة العربية'}
 catch(x){say('التسجيل ماتمش، جرب تاني.','bad')}lock(false)}
 $('save').onclick=()=>move(false);$('out').onclick=()=>move(true);
 $('exp').onclick=async()=>{const cell=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
@@ -120,5 +127,24 @@ const L={0:'O',1:'I',5:'S',8:'B',2:'Z'},D={O:'0',Q:'0',D:'0',I:'1',L:'1',S:'5',B
 function pick(text){const t=norm(text);let first='';for(let i=0;i+11<=t.length;i++){const n=[...t.slice(i,i+11)].map((ch,j)=>(j<4?L[ch]:D[ch])||ch).join('');if(!/^[A-Z]{3}[UJZ]\d{7}$/.test(n))continue;if(valid(n))return n;first=first||n}return first}
 sample={json:async(p,{images})=>{if(!worker){const w=await Tesseract.createWorker('eng');await w.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',tessedit_pageseg_mode:'11'});worker=w}
 const r=await worker.recognize(images[0]);return{number:pick(r.data.text)}}};
+const FIELDS=['sz','st','sl','dr','dm'];
+function extra(){return Object.fromEntries(FIELDS.map(f=>[f,$(f).value.trim()]))}
+const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'_'+p(d.getHours())+'-'+p(d.getMinutes())};
+$('exp').onclick=async()=>{const a=$('from').value?new Date($('from').value).getTime():0,z=$('to').value?new Date($('to').value).getTime()+59999:Infinity,inR=x=>x&&x>=a&&x<=z;
+const pickd=rows.filter(r=>(!r.noIn&&inR(r.at))||inR(r.out));if(!pickd.length){$('rm').textContent='مفيش حركات في الفترة دي.';return}
+const cell=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'},ext=o=>FIELDS.map(f=>o?.[f]||'');
+const head=['رقم الحاوية','عربية الدخول','وقت الدخول','المقاس','الحالة','السيل','السواق','التلف','عربية الخروج','وقت الخروج','المقاس عند الخروج','الحالة عند الخروج','السيل عند الخروج','سواق الخروج','التلف عند الخروج'];
+const body=pickd.map(r=>[r.c,r.noIn?'':r.t,r.noIn?'':when(r.at),...ext(r.i),r.tOut,r.out?when(r.out):'',...ext(r.o)]);
+await dl.save({filename:'saha-report-'+stamp()+'.csv',data:'\ufeff'+[['تقرير الساحة',when(Date.now())],['دخول',pickd.filter(r=>!r.noIn&&inR(r.at)).length,'خروج',pickd.filter(r=>inR(r.out)).length],head,...body].map(x=>x.map(cell).join(',')).join('\r\n')});$('rm').textContent='التقرير نزل ('+pickd.length+' حاوية).'};
+$('bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='saha-backup-'+stamp()+'.json';a.click();$('bm').textContent='النسخة نزلت في التنزيلات.'};
+$('rs').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text()),ok=Object.entries(j).filter(([k,v])=>v&&typeof v.c==='string'&&typeof v.t==='string'&&typeof v.at==='number');if(!ok.length)throw 0;
+const add=ok.filter(([k])=>!data[k]);commit({...Object.fromEntries(add),...data});$('bm').textContent='رجعت '+add.length+' حركة.'}catch(x){$('bm').textContent='الملف ده مش نسخة سليمة.'}};
 watch();
-</script></body></html>
+</script><script>
+let ask=null;const ib=document.getElementById('inst'),note=m=>document.getElementById('im').textContent=m;
+if(matchMedia('(display-mode: standalone)').matches)ib.hidden=true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
+addEventListener('appinstalled',()=>{ib.hidden=true;note('التطبيق اتثبت ✓')});
+ib.onclick=async()=>{if(!ask)return note('التثبيت المباشر مش متاح دلوقتي. من قائمة Chrome ⋮ اختار «إضافة إلى الشاشة الرئيسية». ولو متثبت قبل كده هتلاقيه مع تطبيقاتك.');const e=ask;ask=null;await e.prompt()};
+</script>
+</body></html>
