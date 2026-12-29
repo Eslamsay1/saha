@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بوابة الساحة</title>
+<meta name="claude:search" content="تطبيق لكاتب الساحة: يصوّر رقم الحاوية ولوحة العربية، فتُقرأ الأرقام وتُسجل بالوقت، مع فحص رقم الحاوية وتصدير الكشف لإكسل. Container yard gate log with photo reading.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f3;--card:#fff;--ink:#17242e;--mut:#5b6b76;--line:#c9d2d8;--act:#f2b705;--bad:#b3261e;--ok:#1d6b45;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111a21;--card:#1b2730;--ink:#e8eef2;--mut:#9fb0bb;--line:#384954;--bad:#ff9a92;--ok:#7fd3a6;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#111a21;--card:#1b2730;--ink:#e8eef2;--mut:#9fb0bb;--line:#384954;--bad:#ff9a92;--ok:#7fd3a6;color-scheme:dark}
+*{box-sizing:inherit}body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 Cairo,sans-serif}
+main{max-width:520px;margin:auto;padding:16px}h1{margin:0 0 12px;font-weight:800}h2{font-size:18px;margin:24px 0 8px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shot{background:var(--card);border:2px dashed var(--line);border-radius:10px;min-height:120px;display:grid;place-items:center;text-align:center;overflow:hidden;cursor:pointer;padding:6px}
+.shot img{max-width:100%;max-height:150px}.shot input{position:absolute;opacity:0;width:1px;height:1px}.shot:focus-within{outline:3px solid var(--act)}
+label.f{display:block;margin-top:10px}input[type=text]{width:100%;font:800 22px Cairo,sans-serif;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+button{font:800 17px Cairo,sans-serif;border:0;border-radius:8px;padding:12px;width:100%;background:var(--act);color:#17242e;margin-top:12px;cursor:pointer}
+button.s{background:none;border:1px solid var(--line);color:var(--ink)}button:disabled{opacity:.5}
+.row{background:var(--card);border-bottom:1px solid var(--line);padding:10px}.row b{font-size:19px}.row small{display:block;color:var(--mut)}
+#msg,#chk{min-height:1.6em;margin-top:6px}.bad{color:var(--bad)}.ok{color:var(--ok)}
+#cam{position:fixed;inset:0;z-index:5;background:#000;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 12px calc(12px + env(safe-area-inset-bottom,0px))}#cam[hidden]{display:none}#vid{flex:1;min-height:0;width:100%;object-fit:contain}
+:root{--bg:#eef2f4;--card:#fff;--ink:#10252b;--mut:#5d7278;--line:#d5dfe2;--act:#0f766e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1b1f;--card:#152a30;--ink:#e8f1f2;--mut:#93aab0;--line:#27454d;--act:#2dd4bf}}
+:root[data-theme=dark]{--bg:#0d1b1f;--card:#152a30;--ink:#e8f1f2;--mut:#93aab0;--line:#27454d;--act:#2dd4bf}
+main{padding-bottom:90px}button{color:var(--bg)}.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}.big{font-size:40px;font-weight:800;color:var(--act)}.m{color:var(--mut);font-size:14px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+nav button{margin:0;background:none;color:var(--mut)}nav button[aria-current=true]{background:var(--act);color:var(--bg)}
+</style></head><body><main>
+<h1>بوابة الساحة</h1>
+<section id="p0"><div class="box"><div class="m">حاويات في الساحة دلوقتي</div><div class="big" id="in">0</div></div>
+<div class="g"><div class="box"><div class="m">دخول النهارده</div><b id="di">0</b></div><div class="box"><div class="m">خروج النهارده</div><b id="do">0</b></div></div>
+<h2>الموجود في الساحة</h2><div id="yard">مفيش حاويات.</div></section>
+<section id="p1" hidden><div class="g">
+<label class="shot"><input type="file" accept="image/*" capture="environment" id="pc"><span id="vc">📦 صوّر رقم الحاوية</span></label>
+<label class="shot"><input type="file" accept="image/*" capture="environment" id="pt"><span id="vt">🚛 صوّر لوحة العربية</span></label>
+</div>
+<div id="msg" role="status"></div>
+<label class="f">رقم الحاوية<input type="text" id="c" dir="ltr" autocomplete="off" placeholder="ABCU1234567"></label>
+<div id="chk"></div>
+<label class="f">رقم العربية<input type="text" id="t" autocomplete="off"></label>
+<div class="g"><button id="save">سجّل دخول</button><button id="out" class="s">سجّل خروج</button></div>
+</section>
+<section id="p2" hidden><h2>الكشف <span id="n"></span></h2>
+<input type="text" id="q" placeholder="ابحث برقم الحاوية أو العربية" aria-label="بحث">
+<div id="list">لسه مفيش تسجيلات.</div>
+<button class="s" id="exp" hidden>نزّل الكشف لإكسل</button></section>
+</main><nav><button aria-current="true">الرئيسية</button><button aria-current="false">تسجيل</button><button aria-current="false">الكشف</button></nav>
+<div id="cam" hidden><video id="vid" playsinline muted></video><div class="g"><button id="snap">📸 صوّر</button><button id="close">إلغاء</button></div></div><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script>
+const $=i=>document.getElementById(i);let db,sample,dl,rows=[],busy=0;
+const say=(m,k)=>{$('msg').textContent=m;$('msg').className=k||''};
+const norm=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function valid(n){if(!/^[A-Z]{4}\d{7}$/.test(n))return false;const v={};let x=10;for(const l of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){if(x%11==0)x++;v[l]=x++}
+let s=0;for(let i=0;i<10;i++)s+=(i<4?v[n[i]]:+n[i])*2**i;return s%11%10==+n[10]}
+function check(){const n=norm($('c').value),e=$('chk');if(!n){e.textContent='';return}const ok=valid(n);e.textContent=ok?'✓ رقم الحاوية مظبوط':'⚠ الرقم مش مظبوط، راجعه على الحاوية';e.className=ok?'ok':'bad'}
+$('c').oninput=check;
+async function shrink(f){const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
+function photo(inp,view,field,prompt){const read=async f=>{if(!f)return;
+const img=new Image();img.src=URL.createObjectURL(f);img.alt='الصورة';$(view).replaceChildren(img);$(field).value='';if(field=='c')check();
+if(field=='t'){say('اكتب رقم العربية من الصورة.','ok');return}
+if(!window.Tesseract){say('القراءة التلقائية مش متاحة هنا، اكتب الرقم بإيدك.','bad');return}
+busy++;$('save').disabled=$('out').disabled=true;say('بقرأ الرقم…');
+try{const r=await sample.json(prompt+' أرجع JSON فقط: {"number":"..."} ولو مش واضح خلي القيمة فاضية. لا تخمن.',{images:[await shrink(f)],cache:false});
+const v=String(r&&r.number||'');$(field).value=field=='c'?norm(v):v;say(v?'راجع الرقم قبل ما تسجل.':'الرقم مش واضح، صوّر تاني من قريب.',v?'ok':'bad');if(field=='c')check()}
+catch(x){say('ماقدرتش أقرأ الصورة. صوّر تاني أو اكتب الرقم.','bad')}
+if(!--busy)$('save').disabled=$('out').disabled=false};
+$(inp).onchange=e=>{const f=e.target.files[0];e.target.value='';read(f)};
+$(inp).onclick=e=>{if(noCam||!navigator.mediaDevices?.getUserMedia)return;e.preventDefault();openCam(read)}}
+let noCam=false,stream=null,want=0;
+const closeCam=()=>{want++;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('cam').hidden=true};
+async function openCam(read){const me=++want;$('cam').hidden=false;$('snap').disabled=true;
+try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920}}});
+if(me!==want)return s.getTracks().forEach(t=>t.stop());stream=s;const v=$('vid');v.srcObject=s;await v.play();$('snap').disabled=false;
+$('snap').onclick=()=>{const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);closeCam();c.toBlob(read,'image/jpeg',.9)}}
+catch(x){if(me!==want)return;closeCam();noCam=true;say('الكاميرا جوه التطبيق مش متاحة هنا. دوس على المربع تاني وصوّر بكاميرا الموبايل.','bad')}}
+$('close').onclick=closeCam;document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)closeCam()})
+photo('pc','vc','c','اقرأ رقم حاوية الشحن في الصورة (معيار ISO 6346: أربعة حروف لاتينية ثم سبعة أرقام، قد يكون مكتوبا رأسيا).');
+photo('pt','vt','t','اقرأ لوحة العربية في الصورة، غالبا مصرية. اكتب الحروف العربية بينها مسافات ثم الأرقام.');
+const when=t=>new Date(t).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'});
+function draw(){const q=$('q').value.trim(),Q=norm(q);const s=rows.filter(r=>!q||(Q&&r.c.includes(Q))||r.t.includes(q));$('n').textContent='('+rows.filter(r=>!r.out&&!r.noIn).length+' في الساحة)';$('exp').hidden=!dl||!rows.length;
+$('list').replaceChildren(...s.map(r=>{const d=document.createElement('div');d.className='row';const b=document.createElement('b');b.textContent=r.c;b.dir='ltr';const m=document.createElement('small');m.textContent=(r.noIn?'دخول: غير مسجل':'دخول: '+when(r.at)+'، عربية '+r.t)+(r.out?' | خروج: '+when(r.out)+'، عربية '+r.tOut:' | لسه في الساحة');d.append(b,m);return d}));
+if(!s.length)$('list').textContent=q?'مفيش نتيجة.':'لسه مفيش تسجيلات.';
+const today=t=>t&&new Date(t).toDateString()===new Date().toDateString(),inside=rows.filter(r=>!r.out&&!r.noIn);
+$('in').textContent=inside.length;$('di').textContent=rows.filter(r=>!r.noIn&&today(r.at)).length;$('do').textContent=rows.filter(r=>today(r.out)).length;
+$('yard').replaceChildren(...inside.map(r=>{const d=document.createElement('div');d.className='row';const b=document.createElement('b');b.textContent=r.c;b.dir='ltr';const m=document.createElement('small');m.textContent='عربية '+r.t+' | '+when(r.at);d.append(b,m);return d}));
+if(!inside.length)$('yard').textContent='مفيش حاويات.'}
+$('q').oninput=draw;
+document.querySelectorAll('nav button').forEach((b,i,all)=>b.onclick=()=>{all.forEach((x,j)=>{x.setAttribute('aria-current',i==j);$('p'+j).hidden=i!=j});scrollTo(0,0)});
+let sure='';const lock=v=>$('save').disabled=$('out').disabled=v;
+async function move(out){const c=norm($('c').value),t=$('t').value.trim();
+if(!c||!t)return say('لازم رقم الحاوية ورقم العربية.','bad');
+if(!db)return say('الحفظ مش متاح. جرب متصفح Chrome.','bad');
+lock(true);say('بيسجل…');
+try{const found=await db.collection('entries').where('c','==',c).get(),open=found.docs.find(d=>!d.data().out&&!d.data().noIn),now=Date.now(),id='entries/e'+now+Math.floor(Math.random()*1e4);
+if(!out&&open){say('الحاوية '+c+' متسجلة في الساحة ولسه ماخرجتش.','bad');return lock(false)}
+if(out&&!open&&sure!==c){sure=c;say('مفيش دخول مفتوح للحاوية دي. راجع الرقم، ولو متأكد دوس «سجّل خروج» تاني.','bad');return lock(false)}
+if(!out)await db.doc(id).set({c,t,at:now});else if(open)await db.doc('entries/'+open.id).update({out:now,tOut:t});else await db.doc(id).set({c,t:'',at:now,out:now,tOut:t,noIn:true});
+sure='';say('اتسجل '+(out?'خروج':'دخول')+' الحاوية '+c,'ok');$('c').value=$('t').value='';check();$('vc').textContent='📦 صوّر رقم الحاوية';$('vt').textContent='🚛 صوّر لوحة العربية'}
+catch(x){say('التسجيل ماتمش، جرب تاني.','bad')}lock(false)}
+$('save').onclick=()=>move(false);$('out').onclick=()=>move(true);
+$('exp').onclick=async()=>{const cell=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+const data='\ufeff'+[['رقم الحاوية','عربية الدخول','وقت الدخول','عربية الخروج','وقت الخروج'],...rows.map(r=>[r.c,r.t,r.noIn?'':when(r.at),r.tOut||'',r.out?when(r.out):''])].map(a=>a.map(cell).join(',')).join('\r\n');
+try{await dl.save({filename:'yard-log.csv',data})}catch(x){say('الملف مانزلش.','bad')}};
+const K='saha_entries';let data={},watch=null;try{data=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+const list=()=>Object.entries(data).map(([id,v])=>({id,data:()=>v}));
+const commit=next=>{localStorage.setItem(K,JSON.stringify(next));data=next;if(watch)watch()};
+db={doc:p=>{const id=p.split('/')[1];return{set:async v=>commit({...data,[id]:v}),update:async v=>commit({...data,[id]:{...data[id],...v}})}},
+collection:()=>({where:(k,o,x)=>({get:async()=>({docs:list().filter(d=>d.data()[k]===x)})})})};
+watch=()=>{rows=Object.values(data).sort((a,b)=>b.at-a.at);draw()};
+dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));a.download=filename;a.click()}};
+let worker;
+const L={0:'O',1:'I',5:'S',8:'B',2:'Z'},D={O:'0',Q:'0',D:'0',I:'1',L:'1',S:'5',B:'8',Z:'2',G:'6'};
+function pick(text){const t=norm(text);let first='';for(let i=0;i+11<=t.length;i++){const n=[...t.slice(i,i+11)].map((ch,j)=>(j<4?L[ch]:D[ch])||ch).join('');if(!/^[A-Z]{3}[UJZ]\d{7}$/.test(n))continue;if(valid(n))return n;first=first||n}return first}
+sample={json:async(p,{images})=>{if(!worker){const w=await Tesseract.createWorker('eng');await w.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',tessedit_pageseg_mode:'11'});worker=w}
+const r=await worker.recognize(images[0]);return{number:pick(r.data.text)}}};
+watch();
+</script></body></html>
