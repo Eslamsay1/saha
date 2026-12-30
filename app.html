@@ -86,12 +86,21 @@ text+='داخل الساحة من '+new Date(m.at).toLocaleString('ar-EG')+'، �
 else text+=c?'خارج الساحة، زيارات سابقة: '+c.visits:'أول مرة تتسجل.';if(n!==clean($('no').value))return;$('info').textContent=text;
 if(c?.state==='inside'){const m=await req(db.transaction('movements').objectStore('movements').get(c.openVisitId)),ph=m.containerPhoto&&await req(db.transaction('photos').objectStore('photos').get(m.containerPhoto));
 if(ph&&n===clean($('no').value)){const i=new Image();i.src=URL.createObjectURL(ph.blob);i.alt='صورة الدخول';$('info').append(document.createElement('br'),'صورة الدخول:',i)}}};
-let saving=false,photo=null,shot=0;
+let saving=false,photo=null,shot=0,ocr=null,auto='';
+function pick(text){const L={0:'O',1:'I',5:'S',8:'B',2:'Z'},D={O:'0',Q:'0',D:'0',I:'1',L:'1',S:'5',B:'8',Z:'2',G:'6'},t=clean(text);let first='';
+for(let i=0;i+11<=t.length;i++){const n=[...t.slice(i,i+11)].map((ch,j)=>(j<4?L[ch]:D[ch])||ch).join('');if(!/^[A-Z]{3}[UJZ]\d{7}$/.test(n))continue;if(checkOk(n))return n;first=first||n}return first}
+function getOcr(){return ocr||(ocr=(async()=>{if(!window.Tesseract)await new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';x.onload=ok;x.onerror=()=>{x.remove();no()};document.head.append(x)});
+const w=await Tesseract.createWorker('eng');await w.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',tessedit_pageseg_mode:'11'});return w})().catch(e=>{ocr=null;throw e}))}
+async function readNo(file,me){const say=m=>{if(me===shot)$('msg').textContent=m};if($('no').value&&$('no').value!==auto)return;$('no').value=auto='';$('info').textContent='';say('🔍 بقرأ الرقم… أول مرة ممكن تاخد وقت، وتقدر تكتبه بإيدك.');
+try{const b=await createImageBitmap(file),k=Math.min(2,1800/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;const x=c.getContext('2d');x.filter='grayscale(1) contrast(1.6)';x.drawImage(b,0,0,c.width,c.height);
+const n=pick((await(await getOcr()).recognize(c)).data.text);if(me!==shot||$('no').value)return;if(!n)return say('⚠ ما عرفتش أقرا الرقم. قرّب وصوّر تاني، أو اكتبه بإيدك.');
+$('no').value=auto=n;say(checkOk(n)?'✓ اتقرا الرقم، راجعه على الحاوية.':'⚠ الرقم المقروء مش مظبوط، راجعه وصلّحه.');$('no').oninput()}
+catch(e){say('⚠ القراءة مش متاحة دلوقتي (محتاجة نت أول مرة). اكتب الرقم بإيدك.')}}
 const clearPhoto=()=>{shot++;photo=null;$('cprev').hidden=true};
 $('gate').addEventListener('reset',clearPhoto);
 $('cphoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;clearPhoto();const me=shot;saving=true;$('msg').textContent='بجهز الصورة…';
 try{const b=await createImageBitmap(f),k=Math.min(1,1280/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);
-const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));if(!blob)throw 0;if(me===shot){photo=blob;$('cprev').src=URL.createObjectURL(blob);$('cprev').hidden=false;$('msg').textContent=''}}
+const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));if(!blob)throw 0;if(me===shot){photo=blob;$('cprev').src=URL.createObjectURL(blob);$('cprev').hidden=false;$('msg').textContent='';readNo(f,me)}}
 catch(x){$('msg').textContent='❌ الصورة ما اتقرتش، صوّر تاني.'}saving=false};
 $('gate').onsubmit=async e=>{e.preventDefault();if(saving)return;const f=form(),say=m=>$('msg').textContent=m;if(!db)return say('قاعدة البيانات مش مفتوحة.');
 if(!confirm((dir==='in'?'تسجيل دخول':'تسجيل خروج')+'\nالحاوية: '+f.container+(checkOk(f.container)?'':' ⚠ الرقم مش مظبوط')+'\nالسيارة: '+f.truck+'\nالحالة: '+($('cond').selectedOptions?.[0]?.text||'')+'\nالنوع: '+f.kind+'\nصورة الحاوية: '+(photo?'موجودة':'⚠ من غير صورة')))return;
