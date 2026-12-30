@@ -31,11 +31,12 @@ label{display:block;margin-top:12px}input,select{width:100%;margin-top:4px;paddi
 <div class="ring"><b id="s0">—</b><span>حاوية في الساحة</span></div>
 <div class="pair"><div><b id="s3">—</b><span>سليمة</span></div><div><b id="s4">—</b><span>مدمجة</span></div></div>
 <div class="row"><div><b id="s1">—</b><span>دخول اليوم</span></div><div><b id="s2">—</b><span>خروج اليوم</span></div><div><b id="s5">—</b><span>كل الحركات</span></div></div>
+<button type="button" id="warn" class="act" hidden></button>
 <div class="gate"><button class="gi" data-s="3"><i>↓</i>دخول</button><button class="go" data-s="3"><i>↑</i>خروج</button></div>
 <div class="menu"><button data-s="8"><i>📋</i>سجل الحركات</button><button data-s="8"><i>🔎</i>البحث عن حاوية</button><button data-s="9"><i>📊</i>التقارير</button><button data-s="11"><i>💾</i>النسخ والاستعادة</button><button data-s="0"><i>⚙️</i>الإعدادات</button></div>
 </section>
 <section id="page" hidden><h2 id="title"></h2><p id="note"></p><form id="gate" hidden novalidate>
-<label class="shot">📷 صوّر رقم الحاوية<input type="file" id="cphoto" accept="image/*" capture="environment"></label><img id="cprev" alt="صورة رقم الحاوية" hidden><p id="msg" role="status"></p><small>نسخة 14</small>
+<label class="shot">📷 صوّر رقم الحاوية<input type="file" id="cphoto" accept="image/*" capture="environment"></label><img id="cprev" alt="صورة رقم الحاوية" hidden><p id="msg" role="status"></p><small>نسخة 15</small>
 <label>رقم الحاوية<input id="no" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="ABCU1234567"></label><p id="info"></p>
 <label class="shot">🚛 صوّر لوحة السيارة (اختياري)<input type="file" id="tphoto" accept="image/*" capture="environment"></label><img id="tprev" alt="صورة لوحة السيارة" hidden><p id="tmsg" role="status"></p>
 <label>رقم السيارة (اختياري)<input id="truck" autocomplete="off"></label>
@@ -54,6 +55,8 @@ label{display:block;margin-top:12px}input,select{width:100%;margin-top:4px;paddi
 <label>النوع<select id="rt"><option value="">كل الزيارات</option><option value="inside">الموجود دلوقتي</option><option value="left">اللي خرج</option><option value="damaged">المدمج</option><option value="sound">السليم</option></select></label>
 <label>رقم حاوية أو سيارة (اختياري)<input id="rq" autocomplete="off"></label><p id="sum"></p>
 <button type="button" class="act" id="dl">⬇️ نزّل التقرير (Excel)</button><button type="button" class="act wa" id="wf">📎 ابعت الملف على واتساب</button><button type="button" class="act wa" id="wt">💬 ابعت ملخص على واتساب</button><p id="rmsg" role="status"></p><div id="prev"></div></div>
+<div id="bak" hidden><p id="last"></p><button type="button" class="act" id="bmake">💾 اعمل نسخة احتياطية (ZIP)</button><p>ارفع الملف على Google Drive، عشان لو الموبايل ضاع أو باظ.</p>
+<label class="shot">♻️ استرجع من ملف ZIP<input type="file" id="bfile" accept=".zip,application/zip"></label><p id="bmsg" role="status"></p></div>
 <div id="tools" hidden><button class="wide back" id="test">فحص قاعدة البيانات</button><p id="res" role="status"></p></div><button class="back">رجوع للرئيسية</button></section>
 </main>
 <div id="ask" hidden role="dialog" aria-modal="true"><div><p id="askt"></p><button type="button" id="yes">نعم</button><button type="button" id="no2">لا</button></div></div><script>
@@ -62,7 +65,7 @@ let dir='in';
 function show(){const b=document.querySelectorAll('button[data-s]')[+location.hash.slice(2)-1];
 $('home').hidden=!!b;$('page').hidden=!b;if(!b)return;
 $('tools').hidden=b.dataset.s!=='0';const g=b.dataset.s==='3';$('gate').hidden=!g;if(g){dir=b.classList.contains('gi')?'in':'out';$('gate').reset();$('info').textContent=$('msg').textContent='';}$('title').textContent=b.lastChild.textContent;
-$('log').hidden=b.dataset.s!=='8';$('rep').hidden=b.dataset.s!=='9';if(b.dataset.s==='9')openReport();if(b.dataset.s==='8')openLog(b.textContent.includes('البحث'));$('note').textContent=b.dataset.s==='3'||b.dataset.s==='8'||b.dataset.s==='9'?'':b.dataset.s==='0'?'الإعدادات هتتحدد مع المراحل الجاية.':'الشاشة دي هتشتغل في المرحلة '+b.dataset.s+'.';scrollTo(0,0)}
+$('log').hidden=b.dataset.s!=='8';$('bak').hidden=b.dataset.s!=='11';if(b.dataset.s==='11')openBackup();$('rep').hidden=b.dataset.s!=='9';if(b.dataset.s==='9')openReport();if(b.dataset.s==='8')openLog(b.textContent.includes('البحث'));$('note').textContent=b.dataset.s==='3'||b.dataset.s==='8'||b.dataset.s==='9'||b.dataset.s==='11'?'':b.dataset.s==='0'?'الإعدادات هتتحدد مع المراحل الجاية.':'الشاشة دي هتشتغل في المرحلة '+b.dataset.s+'.';scrollTo(0,0)}
 document.querySelectorAll('button[data-s]').forEach((b,i)=>b.onclick=()=>location.hash='p'+(i+1));
 document.querySelector('#page>.back').onclick=()=>location.hash='';
 addEventListener('hashchange',show);show();
@@ -79,7 +82,7 @@ function stats(list,now){const day=t=>new Date(t).toDateString()===new Date(now)
 const closed=new Set(list.filter(m=>m.type==='out').map(m=>m.visitId)),inside=list.filter(m=>m.type==='in'&&!closed.has(m.visitId));
 return[inside.length,list.filter(m=>m.type==='in'&&day(m.at)).length,list.filter(m=>m.type==='out'&&day(m.at)).length,inside.filter(m=>m.condition==='sound').length,inside.filter(m=>m.condition==='damaged').length,list.length]}
 let db;
-async function refresh(){const all=await req(db.transaction('movements').objectStore('movements').getAll());stats(all,Date.now()).forEach((v,i)=>$('s'+i).textContent=v)}
+async function refresh(){const all=await req(db.transaction('movements').objectStore('movements').getAll());stats(all,Date.now()).forEach((v,i)=>$('s'+i).textContent=v);await remind(all)}
 $('test').onclick=async()=>{try{if(!db)throw new Error('مش مفتوحة');const key='__test',at=Date.now();
 let t=db.transaction(['settings','photos'],'readwrite');t.objectStore('settings').put({key,at});t.objectStore('photos').put({id:key,movementId:key,blob:new Blob(['ok'])});await done(t);
 t=db.transaction(['settings','photos']);const[a,p]=await Promise.all([req(t.objectStore('settings').get(key)),req(t.objectStore('photos').get(key))]);
@@ -244,5 +247,36 @@ t.objectStore('edits').add({movementId:m.id,at:Date.now(),changes:[{field:'حذ�
 all=await req(db.transaction('movements').objectStore('movements').getAll());draw();note('🗑️ اتحذف.');await refresh()}}
 catch(x){note('❌ الحذف ما تمش. جرب تاني.')}saving=false}
 window.addEventListener('hashchange',()=>{if(!$('ask').hidden)$('no2').click()});
+const CRC=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
+const crc=b=>{let c=~0;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return~c>>>0};
+function rec(spec){const v=new DataView(new ArrayBuffer(spec.reduce((n,x)=>n+x[0],0)));let o=0;for(const[n,x]of spec){n===2?v.setUint16(o,x,true):v.setUint32(o,x,true);o+=n}return new Uint8Array(v.buffer)}
+function zip(files){const parts=[],dir=[];let off=0;for(const[name,data]of files){const n=new TextEncoder().encode(name),c=crc(data),mid=[[2,20],[2,2048],[2,0],[2,0],[2,33],[4,c],[4,data.length],[4,data.length],[2,n.length],[2,0]];
+parts.push(rec([[4,0x04034b50],...mid]),n,data);dir.push(rec([[4,0x02014b50],[2,20],...mid,[2,0],[2,0],[2,0],[4,0],[4,off]]),n);off+=30+n.length+data.length}
+const size=dir.reduce((a,x)=>a+x.length,0);return new Blob([...parts,...dir,rec([[4,0x06054b50],[2,0],[2,0],[2,files.length],[2,files.length],[4,size],[4,off],[2,0]])],{type:'application/zip'})}
+function unzip(buf){const v=new DataView(buf),out=new Map();let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('مش ملف ZIP سليم');
+let p=v.getUint32(e+16,true);for(let i=v.getUint16(e+10,true);i;i--){if(v.getUint32(p,true)!==0x02014b50||v.getUint16(p+10,true)!==0)throw new Error('الملف اتغير أو اتضغط من برنامج تاني');
+const c=v.getUint32(p+16,true),len=v.getUint32(p+24,true),n=v.getUint16(p+28,true),at=v.getUint32(p+42,true),name=new TextDecoder().decode(new Uint8Array(buf,p+46,n)),data=new Uint8Array(buf,at+30+v.getUint16(at+26,true)+v.getUint16(at+28,true),len);
+if(crc(data)!==c)throw new Error('الملف تالف');out.set(name,data);p+=46+n+v.getUint16(p+30,true)+v.getUint16(p+32,true)}return out}
+const STORES=['movements','containers','photos','edits','settings'];
+const readAll=async()=>{const t=db.transaction(STORES),r=await Promise.all(STORES.map(n=>req(t.objectStore(n).getAll())));return Object.fromEntries(STORES.map((n,i)=>[n,r[i]]))};
+async function remind(list){const last=(await req(db.transaction('settings').objectStore('settings').get('backup')))?.at||0,fresh=list.filter(m=>(m.editedAt||m.at)>last).length;
+$('warn').hidden=!(fresh>=20||(fresh&&Date.now()-(last||Math.min(...list.map(m=>m.at)))>3*864e5));$('warn').textContent='⚠️ فيه '+fresh+' حركة من غير نسخة احتياطية. اعمل نسخة'}
+$('warn').onclick=()=>document.querySelector('button[data-s="11"]').click();
+async function openBackup(){$('bmsg').textContent='';if(!db)return;const x=await req(db.transaction('settings').objectStore('settings').get('backup'));$('last').textContent=x?'آخر نسخة: '+when(x.at):'لسه ما عملتش نسخة من التطبيق.'}
+$('bmake').onclick=async()=>{const say=t=>$('bmsg').textContent=t;if(!db)return say('استنى لحظة.');say('بجهز النسخة…');
+try{const d=await readAll(),files=[],photos=[];for(const p of d.photos){const name='photos/'+p.id+'.jpg';files.push([name,new Uint8Array(await p.blob.arrayBuffer())]);photos.push({id:p.id,movementId:p.movementId,file:name})}
+const at=Date.now();files.unshift(['data.json',new TextEncoder().encode(JSON.stringify({app:'yardscan',version:1,at,...d,photos}))]);
+const u=URL.createObjectURL(zip(files)),a=el('a');a.href=u;a.download='yardscan-backup-'+new Date().toLocaleString('sv').replace(/[: ]/g,'-')+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);
+const t=db.transaction('settings','readwrite');t.objectStore('settings').put({key:'backup',at});await done(t);await openBackup();say('✅ النسخة في التنزيلات: '+d.movements.length+' حركة و'+photos.length+' صورة.');await refresh()}
+catch(e){say('❌ النسخة ما اتعملتش: '+e.message)}};
+function readBackup(buf){const z=unzip(buf),j=JSON.parse(new TextDecoder().decode(z.get('data.json')));
+if(j.app!=='yardscan'||j.version!==1||!STORES.every(n=>Array.isArray(j[n])))throw new Error('الملف مش نسخة YARD SCAN');
+if(!j.movements.every(m=>m.id&&m.container&&m.visitId&&Number.isFinite(m.at)&&(m.type==='in'||m.type==='out')))throw new Error('فيه بيانات ناقصة');
+j.photos=j.photos.map(p=>{const data=z.get(p.file);if(!data)throw new Error('فيه صورة ناقصة');return{id:p.id,movementId:p.movementId,blob:new Blob([data],{type:'image/jpeg'})}});return j}
+$('bfile').onchange=async e=>{const f=e.target.files[0],say=t=>$('bmsg').textContent=t;e.target.value='';if(!f||!db||saving)return;say('بفحص الملف…');
+try{const j=readBackup(await f.arrayBuffer()),now=await req(db.transaction('movements').objectStore('movements').count());
+if(!await askYes('النسخة بتاريخ '+when(j.at)+'\n'+j.movements.length+' حركة، '+j.photos.length+' صورة\n\nهتمسح البيانات الحالية ('+now+' حركة) وتحط النسخة مكانها.\nمتأكد؟'))return say('اتلغى، ما اتغيرش حاجة.');
+saving=true;const t=db.transaction(STORES,'readwrite'),ok=done(t);ok.catch(()=>{});for(const n of STORES){const st=t.objectStore(n);st.clear();for(const x of j[n])st.put(x)}await ok;say('✅ رجعت '+j.movements.length+' حركة.');await refresh()}
+catch(x){say('❌ ما اتسترجعش حاجة: '+x.message)}saving=false};
 openDB().then(d=>{db=d;if(!$('rep').hidden)openReport();if(!$('log').hidden)openLog(searching);return refresh()}).catch(()=>$('s5').textContent='تعذر فتح البيانات');
 </script></body></html>
