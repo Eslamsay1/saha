@@ -20,7 +20,7 @@ button{font:700 16px Alexandria,system-ui,sans-serif;color:inherit;cursor:pointe
 .menu button:last-child{border:0}.menu button::after{content:"‹";margin-inline-start:auto;color:var(--y);font-size:24px}.menu i{font-size:22px}
 button:focus-visible{outline:3px solid var(--y)}.back{width:100%;margin-top:12px;padding:14px;border-radius:16px;background:var(--y);color:#08111f}
 label{display:block;margin-top:12px}input,select{width:100%;margin-top:4px;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 17px Alexandria,system-ui,sans-serif}
-.shot{text-align:center;padding:18px;border:2px dashed var(--y);border-radius:14px;cursor:pointer;font-weight:700}.shot input{position:absolute;opacity:0;width:1px;height:1px}#cprev,#info img{display:block;max-width:100%;max-height:220px;margin:8px auto;border-radius:12px}#cprev[hidden]{display:none}
+.shot{text-align:center;padding:18px;border:2px dashed var(--y);border-radius:14px;cursor:pointer;font-weight:700}.shot input{position:absolute;opacity:0;width:1px;height:1px}#cprev,#tprev,#info img{display:block;max-width:100%;max-height:220px;margin:8px auto;border-radius:12px}#cprev[hidden],#tprev[hidden]{display:none}
 </style></head><body><main>
 <section id="home">
 <h1>YARD <span>SCAN</span></h1>
@@ -31,9 +31,10 @@ label{display:block;margin-top:12px}input,select{width:100%;margin-top:4px;paddi
 <div class="menu"><button data-s="8"><i>📋</i>سجل الحركات</button><button data-s="8"><i>🔎</i>البحث عن حاوية</button><button data-s="9"><i>📊</i>التقارير</button><button data-s="11"><i>💾</i>النسخ والاستعادة</button><button data-s="0"><i>⚙️</i>الإعدادات</button></div>
 </section>
 <section id="page" hidden><h2 id="title"></h2><p id="note"></p><form id="gate" hidden novalidate>
-<label class="shot">📷 صوّر رقم الحاوية<input type="file" id="cphoto" accept="image/*" capture="environment"></label><img id="cprev" alt="صورة رقم الحاوية" hidden><p id="msg" role="status"></p><small>نسخة 6</small>
+<label class="shot">📷 صوّر رقم الحاوية<input type="file" id="cphoto" accept="image/*" capture="environment"></label><img id="cprev" alt="صورة رقم الحاوية" hidden><p id="msg" role="status"></p><small>نسخة 10</small>
 <label>رقم الحاوية<input id="no" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="ABCU1234567"></label><p id="info"></p>
-<label>رقم السيارة<input id="truck" autocomplete="off"></label>
+<label class="shot">🚛 صوّر لوحة السيارة (اختياري)<input type="file" id="tphoto" accept="image/*" capture="environment"></label><img id="tprev" alt="صورة لوحة السيارة" hidden><p id="tmsg" role="status"></p>
+<label>رقم السيارة (اختياري)<input id="truck" autocomplete="off"></label>
 <label>حالة الحاوية<select id="cond"><option value="">اختار الحالة</option><option value="sound">سليمة</option><option value="damaged">مدمجة / بها تلف</option></select></label>
 <label>نوع الحاوية<select id="kind"><option value="">اختار النوع</option><option>20GP</option><option>40GP</option><option>40HC</option><option>45HC</option><option>أخرى</option></select></label>
 <button class="back">راجع واحفظ</button></form>
@@ -72,7 +73,7 @@ catch(e){$('res').textContent='❌ الفحص فشل: '+e.message}};
 const clean=v=>v.toUpperCase().replace(/[^A-Z0-9]/g,'');
 function checkOk(n){if(!/^[A-Z]{4}\d{7}$/.test(n))return false;let x=10,v={};for(const l of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){if(x%11===0)x++;v[l]=x++}
 let t=0;for(let i=0;i<10;i++)t+=(i<4?v[n[i]]:+n[i])*2**i;return t%11%10===+n[10]}
-function plan(c,d,f,now,id){if(!f.container||!f.truck||!f.condition||!f.kind)return{error:'كمّل كل البيانات.'};
+function plan(c,d,f,now,id){if(!f.container||!f.condition||!f.kind)return{error:'كمّل كل البيانات.'};
 if(d==='in'&&c?.state==='inside')return{error:'الحاوية دي موجودة في الساحة بالفعل. سجّل خروجها الأول.'};
 if(d==='out'&&c?.state!=='inside')return{error:'مفيش دخول مفتوح للحاوية دي.'};
 const visit=d==='in'?(c?.visits||0)+1:c.visits,visitId=d==='in'?id:c.openVisitId;
@@ -82,10 +83,12 @@ const form=()=>({container:clean($('no').value),truck:$('truck').value.trim(),co
 $('no').oninput=async()=>{const n=clean($('no').value);$('info').textContent='';if(n.length<11||!db)return;
 const c=await req(db.transaction('containers').objectStore('containers').get(n));let text=checkOk(n)?'':'⚠ رقم التأكيد مش مظبوط. ';
 if(c?.state==='inside'){const m=await req(db.transaction('movements').objectStore('movements').get(c.openVisitId));
-text+='داخل الساحة من '+new Date(m.at).toLocaleString('ar-EG')+'، سيارة '+m.truck+'، '+(m.condition==='sound'?'سليمة':'مدمجة')+'، '+m.kind;if(dir==='out')$('kind').value=m.kind}
+text+='داخل الساحة من '+new Date(m.at).toLocaleString('ar-EG')+'، سيارة '+(m.truck||'من غير رقم')+'، '+(m.condition==='sound'?'سليمة':'مدمجة')+'، '+m.kind;if(dir==='out')$('kind').value=m.kind}
 else text+=c?'خارج الساحة، زيارات سابقة: '+c.visits:'أول مرة تتسجل.';if(n!==clean($('no').value))return;$('info').textContent=text;
 if(c?.state==='inside'){const m=await req(db.transaction('movements').objectStore('movements').get(c.openVisitId)),ph=m.containerPhoto&&await req(db.transaction('photos').objectStore('photos').get(m.containerPhoto));
-if(ph&&n===clean($('no').value)){const i=new Image();i.src=URL.createObjectURL(ph.blob);i.alt='صورة الدخول';$('info').append(document.createElement('br'),'صورة الدخول:',i)}}};
+if(ph&&n===clean($('no').value)){const i=new Image();i.src=URL.createObjectURL(ph.blob);i.alt='صورة الدخول';$('info').append(document.createElement('br'),'صورة الدخول:',i)}
+const tp=m.truckPhoto&&await req(db.transaction('photos').objectStore('photos').get(m.truckPhoto));
+if(tp&&n===clean($('no').value)){const i=new Image();i.src=URL.createObjectURL(tp.blob);i.alt='لوحة سيارة الدخول';$('info').append(document.createElement('br'),'لوحة سيارة الدخول:',i)}}};
 let saving=false,photo=null,shot=0,ocr=null,auto='';
 function pick(text){const L={0:'O',1:'I',5:'S',8:'B',2:'Z'},D={O:'0',Q:'0',D:'0',I:'1',L:'1',S:'5',B:'8',Z:'2',G:'6'},t=clean(text);let first='';
 for(let i=0;i+11<=t.length;i++){const n=[...t.slice(i,i+11)].map((ch,j)=>(j<4?L[ch]:D[ch])||ch).join('');if(!/^[A-Z]{3}[UJZ]\d{7}$/.test(n))continue;if(checkOk(n))return n;first=first||n}return first}
@@ -103,16 +106,21 @@ if(me!==shot||$('no').value)return;if(!n)return say('⚠ ما عرفتش أقر�
 $('no').value=auto=n;say(checkOk(n)?'✓ اتقرا الرقم، راجعه على الحاوية.':'⚠ الرقم المقروء مش مظبوط، راجعه وصلّحه.');$('no').oninput()}
 catch(e){say('⚠ القراءة مش متاحة دلوقتي (محتاجة نت أول مرة). اكتب الرقم بإيدك.')}}
 const clearPhoto=()=>{shot++;photo=null;$('cprev').hidden=true};
-$('gate').addEventListener('reset',clearPhoto);
+let plate=null,tshot=0;
+const clearPlate=()=>{tshot++;plate=null;$('tprev').hidden=true;$('tmsg').textContent=''};
+$('gate').addEventListener('reset',()=>{clearPhoto();clearPlate()});
+async function shrink(f){const b=await createImageBitmap(f),k=Math.min(1,1280/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);const r=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.8));if(!r)throw 0;return r}
+$('tphoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;clearPlate();const me=tshot;saving=true;$('tmsg').textContent='بجهز الصورة…';
+try{const blob=await shrink(f);if(me===tshot){plate=blob;$('tprev').src=URL.createObjectURL(blob);$('tprev').hidden=false;$('tmsg').textContent='اكتب رقم السيارة من الصورة.'}}catch(x){$('tmsg').textContent='❌ الصورة ما اتقرتش، صوّر تاني.'}saving=false};
 $('cphoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;clearPhoto();const me=shot;saving=true;$('msg').textContent='بجهز الصورة…';
 try{const b=await createImageBitmap(f),k=Math.min(1,1280/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);
 const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));if(!blob)throw 0;if(me===shot){photo=blob;$('cprev').src=URL.createObjectURL(blob);$('cprev').hidden=false;$('msg').textContent='';readNo(f,me)}}
 catch(x){$('msg').textContent='❌ الصورة ما اتقرتش، صوّر تاني.'}saving=false};
 $('gate').onsubmit=async e=>{e.preventDefault();if(saving)return;const f=form(),say=m=>$('msg').textContent=m;if(!db)return say('قاعدة البيانات مش مفتوحة.');
-if(!confirm((dir==='in'?'تسجيل دخول':'تسجيل خروج')+'\nالحاوية: '+f.container+(checkOk(f.container)?'':' ⚠ الرقم مش مظبوط')+'\nالسيارة: '+f.truck+'\nالحالة: '+($('cond').selectedOptions?.[0]?.text||'')+'\nالنوع: '+f.kind+'\nصورة الحاوية: '+(photo?'موجودة':'⚠ من غير صورة')))return;
+if(!confirm((dir==='in'?'تسجيل دخول':'تسجيل خروج')+'\nالحاوية: '+f.container+(checkOk(f.container)?'':' ⚠ الرقم مش مظبوط')+'\nالسيارة: '+(f.truck||'من غير رقم')+'\nالحالة: '+($('cond').selectedOptions?.[0]?.text||'')+'\nالنوع: '+f.kind+'\nصورة الحاوية: '+(photo?'موجودة':'⚠ من غير صورة')+'\nصورة اللوحة: '+(plate?'موجودة':'من غير صورة')))return;
 saving=true;try{const t=db.transaction(['movements','containers','photos'],'readwrite'),ok=done(t);ok.catch(()=>{});
 const c=await req(t.objectStore('containers').get(f.container)),p=plan(c,dir,f,Date.now(),uid());
-if(p.error){say(p.error)}else{if(photo){p.movement.containerPhoto=p.movement.id+'-c';t.objectStore('photos').add({id:p.movement.containerPhoto,movementId:p.movement.id,blob:photo})}t.objectStore('movements').add(p.movement);t.objectStore('containers').put(p.container);await ok;
+if(p.error){say(p.error)}else{if(photo){p.movement.containerPhoto=p.movement.id+'-c';t.objectStore('photos').add({id:p.movement.containerPhoto,movementId:p.movement.id,blob:photo})}if(plate){p.movement.truckPhoto=p.movement.id+'-t';t.objectStore('photos').add({id:p.movement.truckPhoto,movementId:p.movement.id,blob:plate})}t.objectStore('movements').add(p.movement);t.objectStore('containers').put(p.container);await ok;
 $('gate').reset();$('info').textContent='';say('✅ اتحفظ '+(dir==='in'?'دخول':'خروج')+' '+f.container+' (الزيارة رقم '+p.movement.visit+')');await refresh()}}
 catch(x){say('❌ الحفظ فشل، البيانات ما اتسجلتش. جرب تاني.')}saving=false};
 openDB().then(d=>{db=d;return refresh()}).catch(()=>$('s5').textContent='تعذر فتح البيانات');
