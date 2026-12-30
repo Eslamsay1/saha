@@ -28,6 +28,7 @@ label{display:block;margin-top:12px}input,select{width:100%;margin-top:4px;paddi
 #warn[hidden]{display:none}
 #fl[hidden]{display:none}#fl{margin:6px 0}
 #dmg[hidden]{display:none}#dprev img{display:block;max-width:100%;max-height:200px;margin:8px auto;border-radius:12px}
+#late{background:var(--card);border:2px solid var(--out);border-radius:16px;padding:10px;margin-bottom:14px;text-align:center}#late[hidden],#llist[hidden]{display:none}#lshow{font-weight:700}
 </style></head><body><main>
 <section id="home">
 <h1>YARD <span>SCAN</span></h1>
@@ -35,11 +36,12 @@ label{display:block;margin-top:12px}input,select{width:100%;margin-top:4px;paddi
 <div class="pair"><div><b id="s3">—</b><span>سليمة</span></div><div><b id="s4">—</b><span>مدمجة</span></div></div>
 <div class="row"><div><b id="s1">—</b><span>دخول اليوم</span></div><div><b id="s2">—</b><span>خروج اليوم</span></div><div><b id="s5">—</b><span>كل الحركات</span></div></div>
 <button type="button" id="warn" class="act" hidden></button>
+<div id="late" hidden><button type="button" id="lshow"></button><button type="button" id="lhide" class="mini">إخفاء</button><div id="llist" hidden></div></div>
 <div class="gate"><button class="gi" data-s="3"><i>↓</i>دخول</button><button class="go" data-s="3"><i>↑</i>خروج</button></div>
 <div class="menu"><button data-s="8"><i>📋</i>سجل الحركات</button><button data-s="8"><i>🔎</i>البحث عن حاوية</button><button data-s="9"><i>📊</i>التقارير</button><button data-s="11"><i>💾</i>النسخ والاستعادة</button><button data-s="0"><i>⚙️</i>الإعدادات</button></div>
 </section>
 <section id="page" hidden><h2 id="title"></h2><p id="note"></p><form id="gate" hidden novalidate>
-<label class="shot">📷 صوّر رقم الحاوية<input type="file" id="cphoto" accept="image/*" capture="environment"></label><img id="cprev" alt="صورة رقم الحاوية" hidden><p id="msg" role="status"></p><small>نسخة 21</small>
+<label class="shot">📷 صوّر رقم الحاوية<input type="file" id="cphoto" accept="image/*" capture="environment"></label><img id="cprev" alt="صورة رقم الحاوية" hidden><p id="msg" role="status"></p><small>نسخة 22</small>
 <label>رقم الحاوية<input id="no" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="ABCU1234567"></label><p id="info"></p>
 <label class="shot">🚛 صوّر لوحة السيارة (اختياري)<input type="file" id="tphoto" accept="image/*" capture="environment"></label><img id="tprev" alt="صورة لوحة السيارة" hidden><p id="tmsg" role="status"></p>
 <label>الخط الملاحي (اختياري)<input id="line" list="lines" autocomplete="off" placeholder="اكتب أو اختار"></label><datalist id="lines"></datalist>
@@ -62,7 +64,7 @@ label{display:block;margin-top:12px}input,select{width:100%;margin-top:4px;paddi
 <button type="button" class="act" id="dl">⬇️ نزّل التقرير (Excel)</button><button type="button" class="act wa" id="wf">📎 ابعت الملف على واتساب</button><button type="button" class="act wa" id="wt">💬 ابعت ملخص على واتساب</button><p id="rmsg" role="status"></p><div id="prev"></div></div>
 <div id="bak" hidden><p id="last"></p><button type="button" class="act" id="bmake">💾 اعمل نسخة احتياطية (ZIP)</button><p>ارفع الملف على Google Drive، عشان لو الموبايل ضاع أو باظ.</p>
 <label class="shot">♻️ استرجع من ملف ZIP<input type="file" id="bfile" accept=".zip,application/zip"></label><p id="bmsg" role="status"></p></div>
-<div id="tools" hidden><button class="wide back" id="test">فحص قاعدة البيانات</button><p id="res" role="status"></p><p id="off"></p></div><button class="back">رجوع للرئيسية</button></section>
+<div id="tools" hidden><button class="wide back" id="test">فحص قاعدة البيانات</button><p id="res" role="status"></p><p id="off"></p><label>نبهني لما الحاوية تقعد في الساحة (يوم)<input id="days" type="number" inputmode="numeric" min="1" max="365"></label><button type="button" class="act" id="dsave">احفظ مدة التنبيه</button><p id="dres" role="status"></p></div><button class="back">رجوع للرئيسية</button></section>
 </main>
 <div id="ask" hidden role="dialog" aria-modal="true"><div><p id="askt"></p><button type="button" id="yes">نعم</button><button type="button" id="no2">لا</button></div></div><script>
 const $=i=>document.getElementById(i);
@@ -87,7 +89,7 @@ function stats(list,now){const day=t=>new Date(t).toDateString()===new Date(now)
 const closed=new Set(list.filter(m=>m.type==='out').map(m=>m.visitId)),inside=list.filter(m=>m.type==='in'&&!closed.has(m.visitId));
 return[inside.length,list.filter(m=>m.type==='in'&&day(m.at)).length,list.filter(m=>m.type==='out'&&day(m.at)).length,inside.filter(m=>m.condition==='sound').length,inside.filter(m=>m.condition==='damaged').length,list.length]}
 let db;
-async function refresh(){const all=await req(db.transaction('movements').objectStore('movements').getAll());stats(all,Date.now()).forEach((v,i)=>$('s'+i).textContent=v);await remind(all)}
+async function refresh(){const all=await req(db.transaction('movements').objectStore('movements').getAll());stats(all,Date.now()).forEach((v,i)=>$('s'+i).textContent=v);await remind(all);await late(all)}
 $('test').onclick=async()=>{try{if(!db)throw new Error('مش مفتوحة');const key='__test',at=Date.now();
 let t=db.transaction(['settings','photos'],'readwrite');t.objectStore('settings').put({key,at});t.objectStore('photos').put({id:key,movementId:key,blob:new Blob(['ok'])});await done(t);
 t=db.transaction(['settings','photos']);const[a,p]=await Promise.all([req(t.objectStore('settings').get(key)),req(t.objectStore('photos').get(key))]);
@@ -308,5 +310,16 @@ function photoButtons(blob,m,alt){const name=m.container+'-'+(m.type==='in'?'د�
 const save=()=>{const u=URL.createObjectURL(blob),a=el('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)};
 const d=el('button','⬇️ نزّل','mini'),w=el('button','📤 ابعت','mini');d.type=w.type='button';d.onclick=()=>{save();d.textContent='✅ في التنزيلات'};
 w.onclick=async()=>{const file=new File([blob],name,{type:'image/jpeg'});if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError'){save();w.textContent='المشاركة ما اشتغلتش، الصورة نزلت'}}}else{save();w.textContent='الصورة نزلت، ابعتها من واتساب'}};return[d,w]}
+const lateCfg=async()=>({days:7,hidden:[],...await req(db.transaction('settings').objectStore('settings').get('late'))});
+const saveCfg=async c=>{const t=db.transaction('settings','readwrite');t.objectStore('settings').put({...c,key:'late'});await done(t)};
+let overdue=[];
+async function late(list){const c=await lateCfg();overdue=visits(list).filter(v=>!v.out&&Date.now()-v.in.at>=c.days*864e5).sort((a,b)=>a.in.at-b.in.at).map(v=>v.in);$('days').value=c.days;
+$('late').hidden=!overdue.some(m=>!c.hidden.includes(m.visitId));$('lshow').textContent='⏰ '+overdue.length+' حاوية بقالها '+c.days+' يوم أو أكتر. دوس تشوفهم';
+$('llist').replaceChildren(...overdue.map(m=>el('div',m.container+(m.line?' · '+m.line:'')+' · '+Math.floor((Date.now()-m.at)/864e5)+' يوم','')))}
+$('lshow').onclick=()=>$('llist').hidden=!$('llist').hidden;
+$('lhide').onclick=async()=>{const c=await lateCfg();await saveCfg({...c,hidden:overdue.map(m=>m.visitId)});$('late').hidden=true;$('llist').hidden=true};
+$('dsave').onclick=async()=>{const n=Math.floor(+$('days').value);if(!db||!(n>=1&&n<=365))return $('dres').textContent='اكتب عدد أيام من 1 لـ365.';await saveCfg({days:n,hidden:[]});await refresh();$('dres').textContent='✅ اتحفظ.'};
+window.addEventListener('hashchange',()=>{if(db&&!location.hash)refresh()});
+document.addEventListener('visibilitychange',()=>{if(db&&!document.hidden)refresh()});
 openDB().then(d=>{db=d;if(!$('rep').hidden)openReport();if(!$('log').hidden)openLog(searching);return refresh()}).catch(()=>$('s5').textContent='تعذر فتح البيانات');
 </script></body></html>
