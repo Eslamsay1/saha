@@ -23,6 +23,8 @@ label{display:block;margin-top:12px}input,select{width:100%;margin-top:4px;paddi
 .shot{text-align:center;padding:18px;border:2px dashed var(--y);border-radius:14px;cursor:pointer;font-weight:700}.shot input{position:absolute;opacity:0;width:1px;height:1px}#cprev,#tprev,#info img{display:block;max-width:100%;max-height:220px;margin:8px auto;border-radius:12px}#cprev[hidden],#tprev[hidden]{display:none}
 #filters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}#filters[hidden]{display:none}#filters label{margin:0;font-size:12px}#filters select,#filters input{font-size:13px;padding:8px}.card{background:var(--card);border-radius:14px;padding:12px;margin-top:10px;border-inline-start:5px solid var(--in)}.card.out{border-color:var(--out)}.card img{display:block;max-width:100%;max-height:220px;border-radius:10px}.mini{display:inline-block;margin:8px 0 0 8px;padding:8px 14px;border-radius:10px;border:1px solid var(--y)}h3{font-size:14px;color:var(--y);margin:18px 0 0}
 .act{display:block;width:100%;margin-top:10px;padding:14px;border-radius:14px;background:var(--y);color:#08111f}.act.wa{background:var(--in)}#custom[hidden]{display:none}
+.log{display:block;margin-top:8px;color:var(--mut)}#ed[hidden],#out[hidden],#q[hidden]{display:none}
+#ask{position:fixed;inset:0;z-index:9;background:#000a;display:grid;place-items:center;padding:24px}#ask[hidden]{display:none}#ask div{background:var(--card);border-radius:18px;padding:20px;width:100%;max-width:340px;text-align:center;white-space:pre-line}#ask button{width:45%;margin:4px;padding:14px;border-radius:12px;border:1px solid var(--line)}#yes{background:#e5484d;color:#fff}.del{border-color:#e5484d}
 </style></head><body><main>
 <section id="home">
 <h1>YARD <span>SCAN</span></h1>
@@ -33,7 +35,7 @@ label{display:block;margin-top:12px}input,select{width:100%;margin-top:4px;paddi
 <div class="menu"><button data-s="8"><i>📋</i>سجل الحركات</button><button data-s="8"><i>🔎</i>البحث عن حاوية</button><button data-s="9"><i>📊</i>التقارير</button><button data-s="11"><i>💾</i>النسخ والاستعادة</button><button data-s="0"><i>⚙️</i>الإعدادات</button></div>
 </section>
 <section id="page" hidden><h2 id="title"></h2><p id="note"></p><form id="gate" hidden novalidate>
-<label class="shot">📷 صوّر رقم الحاوية<input type="file" id="cphoto" accept="image/*" capture="environment"></label><img id="cprev" alt="صورة رقم الحاوية" hidden><p id="msg" role="status"></p><small>نسخة 12</small>
+<label class="shot">📷 صوّر رقم الحاوية<input type="file" id="cphoto" accept="image/*" capture="environment"></label><img id="cprev" alt="صورة رقم الحاوية" hidden><p id="msg" role="status"></p><small>نسخة 14</small>
 <label>رقم الحاوية<input id="no" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="ABCU1234567"></label><p id="info"></p>
 <label class="shot">🚛 صوّر لوحة السيارة (اختياري)<input type="file" id="tphoto" accept="image/*" capture="environment"></label><img id="tprev" alt="صورة لوحة السيارة" hidden><p id="tmsg" role="status"></p>
 <label>رقم السيارة (اختياري)<input id="truck" autocomplete="off"></label>
@@ -42,14 +44,19 @@ label{display:block;margin-top:12px}input,select{width:100%;margin-top:4px;paddi
 <button class="back">راجع واحفظ</button></form>
 <div id="log" hidden><input id="q" autocomplete="off" aria-label="بحث">
 <div id="filters"><select id="ft"><option value="">دخول وخروج</option><option value="in">دخول</option><option value="out">خروج</option></select><select id="fc"><option value="">كل الحالات</option><option value="sound">سليمة</option><option value="damaged">مدمجة</option></select><select id="fk"><option value="">كل الأنواع</option><option>20GP</option><option>40GP</option><option>40HC</option><option>45HC</option><option>أخرى</option></select><label>من<input type="date" id="fa"></label><label>إلى<input type="date" id="fz"></label></div>
-<div id="out"></div></div>
+<div id="out"></div>
+<form id="ed" hidden novalidate><h3>تعديل العملية</h3><label>رقم الحاوية (بيتغير في دخول وخروج الزيارة)<input id="eno" dir="ltr"></label><label>رقم السيارة<input id="etr"></label>
+<label>الحالة<select id="eco"><option value="sound">سليمة</option><option value="damaged">مدمجة</option></select></label><label>النوع<select id="eki"><option>20GP</option><option>40GP</option><option>40HC</option><option>45HC</option><option>أخرى</option></select></label>
+<label>التاريخ والوقت<input type="datetime-local" id="eat"></label><label>صورة حاوية جديدة (اختياري)<input type="file" id="ecp" accept="image/*"></label><label>صورة لوحة جديدة (اختياري)<input type="file" id="etp" accept="image/*"></label>
+<button class="act">احفظ التعديل</button><button type="button" class="act" id="ecancel">إلغاء</button><p id="emsg" role="status"></p></form></div>
 <div id="rep" hidden><label>الفترة<select id="rp"><option value="1">النهارده</option><option value="7">آخر 7 أيام</option><option value="m">الشهر ده</option><option value="c">من وقت لوقت</option><option value="">كل الفترة</option></select></label>
 <div id="custom" hidden><label>من<input type="datetime-local" id="ra"></label><label>إلى<input type="datetime-local" id="rz"></label></div>
 <label>النوع<select id="rt"><option value="">كل الزيارات</option><option value="inside">الموجود دلوقتي</option><option value="left">اللي خرج</option><option value="damaged">المدمج</option><option value="sound">السليم</option></select></label>
 <label>رقم حاوية أو سيارة (اختياري)<input id="rq" autocomplete="off"></label><p id="sum"></p>
 <button type="button" class="act" id="dl">⬇️ نزّل التقرير (Excel)</button><button type="button" class="act wa" id="wf">📎 ابعت الملف على واتساب</button><button type="button" class="act wa" id="wt">💬 ابعت ملخص على واتساب</button><p id="rmsg" role="status"></p><div id="prev"></div></div>
 <div id="tools" hidden><button class="wide back" id="test">فحص قاعدة البيانات</button><p id="res" role="status"></p></div><button class="back">رجوع للرئيسية</button></section>
-</main><script>
+</main>
+<div id="ask" hidden role="dialog" aria-modal="true"><div><p id="askt"></p><button type="button" id="yes">نعم</button><button type="button" id="no2">لا</button></div></div><script>
 const $=i=>document.getElementById(i);
 let dir='in';
 function show(){const b=document.querySelectorAll('button[data-s]')[+location.hash.slice(2)-1];
@@ -140,7 +147,8 @@ const when=t=>new Date(t).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'
 const span=ms=>{const m=Math.floor(ms/60000),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return(d?d+' يوم و':'')+(h?h+' ساعة و':'')+m%60+' دقيقة'};
 const match=(m,q)=>{const k=key(q);return!k||m.container.includes(k)||key(m.truck||'').includes(k)};
 function card(m){const d=el('div','','card '+m.type);d.append(el('b',(m.type==='in'?'↓ دخول ':'↑ خروج ')+m.container),el('div',when(m.at)+' · زيارة '+m.visit),el('div',(m.condition==='sound'?'سليمة':'مدمجة')+' · '+m.kind+' · سيارة '+(m.truck||'من غير رقم')));
-if(m.containerPhoto||m.truckPhoto){const b=el('button','عرض الصور','mini');b.type='button';b.onclick=async()=>{b.remove();for(const[id,alt]of[[m.containerPhoto,'صورة الحاوية'],[m.truckPhoto,'صورة اللوحة']]){const p=id&&await req(db.transaction('photos').objectStore('photos').get(id));if(p){const i=el('img');i.src=URL.createObjectURL(p.blob);i.alt=alt;d.append(el('small',alt),i)}}};d.append(b)}return d}
+if(m.containerPhoto||m.truckPhoto){const b=el('button','عرض الصور','mini');b.type='button';b.onclick=async()=>{b.remove();for(const[id,alt]of[[m.containerPhoto,'صورة الحاوية'],[m.truckPhoto,'صورة اللوحة']]){const p=id&&await req(db.transaction('photos').objectStore('photos').get(id));if(p){const i=el('img');i.src=URL.createObjectURL(p.blob);i.alt=alt;d.append(el('small',alt),i)}}};d.append(b)}const e=el('button','تعديل','mini');e.type='button';e.onclick=()=>openEdit(m);const x=el('button','حذف','mini del');x.type='button';x.onclick=()=>remove(m);d.append(e,x);
+if(m.editedAt){const h=el('button','سجل التعديلات','mini');h.type='button';h.onclick=async()=>{h.remove();const l=await req(db.transaction('edits').objectStore('edits').index('movementId').getAll(m.id));for(const x of l)d.append(el('small',when(x.at)+': '+x.changes.map(c=>c.field+' من «'+c.from+'» إلى «'+c.to+'»').join('، '),'log'))};d.append(h)}return d}
 function history(no){const list=all.filter(m=>m.container===no).sort((a,b)=>b.at-a.at),ins=list.filter(m=>m.type==='in'),box=el('section','','hist');
 box.append(el('h2',no),el('div',(list[0].type==='in'?'🟢 داخل الساحة':'⚪ خارج الساحة')+' · عدد الزيارات: '+ins.length));
 for(const i of ins){const o=list.find(m=>m.type==='out'&&m.visitId===i.visitId);box.append(el('h3','الزيارة '+i.visit+' · مدة البقاء: '+span((o?o.at:Date.now())-i.at)+(o?'':' (لسه جوه)')),card(i));if(o)box.append(card(o))}return box}
@@ -152,7 +160,7 @@ const a=$('fa').value?new Date($('fa').value+'T00:00').getTime():0,z=$('fz').val
 const list=all.filter(m=>match(m,q)&&(!$('ft').value||m.type===$('ft').value)&&(!$('fc').value||m.condition===$('fc').value)&&(!$('fk').value||m.kind===$('fk').value)&&m.at>=a&&m.at<=z).sort((x,y)=>y.at-x.at);
 out.append(el('p',list.length?'عدد الحركات: '+list.length:'مفيش حركات.'));for(const m of list.slice(0,100)){const c=card(m),b=el('button','تاريخ الحاوية','mini');b.type='button';b.onclick=()=>{out.replaceChildren(history(m.container));scrollTo(0,0)};c.append(b);out.append(c)}
 if(list.length>100)out.append(el('p','ظاهر أحدث 100 حركة، حدد البحث أو التاريخ.'))}
-async function openLog(search){searching=search;$('q').value='';$('filters').hidden=search;$('q').placeholder=search?'مثال: 3054383':'بحث برقم الحاوية أو السيارة';$('out').replaceChildren();
+async function openLog(search){searching=search;closeEdit();$('q').value='';$('filters').hidden=search;$('q').placeholder=search?'مثال: 3054383':'بحث برقم الحاوية أو السيارة';$('out').replaceChildren();
 if(!db)return $('out').append(el('p','استنى لحظة وافتحها تاني.'));all=await req(db.transaction('movements').objectStore('movements').getAll());draw()}
 for(const id of['q','ft','fc','fk','fa','fz'])$(id).oninput=draw;
 let data=[],report={rows:[],totals:{}};
@@ -184,5 +192,57 @@ if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]
 else{save();$('rmsg').textContent='الموبايل ما بيدعمش إرسال الملف من هنا. الملف نزل، ابعته من واتساب كمستند.'}};
 $('wt').onclick=()=>{if(none())return;const lines=report.rows.slice(0,30).map(({in:i,out:o})=>i.container+' - '+(o?'خرجت '+day(o.at)+' '+time(o.at):'في الساحة من '+day(i.at)+' '+time(i.at))+(cond(o||i)==='مدمجة'?' (مدمجة)':''));
 const text=['تقرير YARD SCAN - '+periodName(),totalsText(),'',...lines,report.rows.length>30?'وباقي '+(report.rows.length-30)+' في الملف':''].join('\n').trim();window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank')};
+function planEdit(list,id,ch){const old=list.find(m=>m.id===id);if(!old)return{error:'العملية مش موجودة.'};
+if(!ch.container)return{error:'رقم الحاوية مطلوب.'};if(!Number.isFinite(ch.at))return{error:'التاريخ مش مظبوط.'};
+const names={container:'رقم الحاوية',truck:'رقم السيارة',condition:'الحالة',kind:'النوع',at:'الوقت',containerPhoto:'صورة الحاوية',truckPhoto:'صورة اللوحة'};
+const show=(k,v)=>k==='at'?new Date(v).toLocaleString('ar-EG'):k==='condition'?(v==='sound'?'سليمة':'مدمجة'):k.endsWith('Photo')?(v?'صورة':'من غير'):v||'فاضي';
+const keys=Object.keys(names).filter(k=>k in ch&&(ch[k]??'')!==(old[k]??''));if(!keys.length)return{error:'مفيش حاجة اتغيرت.'};
+const next=list.map(m=>{if(m.id===id)return{...m,...ch};return m.visitId===old.visitId&&ch.container!==old.container?{...m,container:ch.container}:m});
+const containers=[],touched=new Set(next.filter((m,i)=>m!==list[i]));
+for(const no of new Set([old.container,ch.container])){const mine=next.filter(m=>m.container===no),ins=mine.filter(m=>m.type==='in').sort((a,b)=>a.at-b.at);let end=-Infinity,open=null;
+for(let i=0;i<ins.length;i++){const a=ins[i],o=mine.find(m=>m.type==='out'&&m.visitId===a.visitId);
+if(o&&o.at<a.at)return{error:'وقت الخروج ما ينفعش يبقى قبل الدخول.'};
+if(a.at<end||open)return{error:'التعديل هيخلي زيارتين للحاوية '+no+' متداخلين.'};
+if(o)end=o.at;else open=a.visitId;
+for(const m of[a,o])if(m&&m.visit!==i+1){const fixed={...m,visit:i+1};touched.delete(m);touched.add(fixed)}}
+containers.push({no,visits:ins.length,state:open?'inside':'outside',openVisitId:open})}
+return{movements:[...touched],containers,changes:keys.map(k=>({field:names[k],from:show(k,old[k]),to:show(k,ch[k])}))}}
+let editing=null,newPhotos={},loading=0,atText='';
+const local=t=>new Date(t-new Date(t).getTimezoneOffset()*60000).toISOString().slice(0,16);
+function closeEdit(){editing=null;$('ed').hidden=true;$('out').hidden=false;$('q').hidden=false;$('filters').hidden=searching}
+function openEdit(m){editing=m;newPhotos={};$('ed').reset();$('eno').value=m.container;$('etr').value=m.truck||'';$('eco').value=m.condition;$('eki').value=m.kind;$('eat').value=atText=local(m.at);$('emsg').textContent='';
+$('ed').hidden=false;$('out').hidden=$('q').hidden=$('filters').hidden=true;scrollTo(0,0)}
+$('ecancel').onclick=closeEdit;
+for(const[input,field]of[['ecp','containerPhoto'],['etp','truckPhoto']])$(input).onchange=async e=>{const f=e.target.files[0];delete newPhotos[field];if(!f)return;const m=editing;loading++;
+try{const blob=await shrink(f);if(m===editing)newPhotos[field]=blob}catch(x){$('emsg').textContent='❌ الصورة ما اتقرتش.'}loading--};
+$('ed').onsubmit=async ev=>{ev.preventDefault();const say=t=>$('emsg').textContent=t,m=editing;if(!m||saving)return;if(loading)return say('استنى الصورة تجهز.');
+const ch={container:clean($('eno').value),truck:$('etr').value.trim(),condition:$('eco').value,kind:$('eki').value,at:$('eat').value===atText?m.at:+new Date($('eat').value)};
+const photos=Object.entries(newPhotos).map(([field,blob])=>{ch[field]=uid();return{id:ch[field],movementId:m.id,blob}});
+const first=planEdit(all,m.id,ch);if(first.error)return say(first.error);
+if(!confirm('تأكيد التعديل؟\n'+first.changes.map(c=>c.field+': '+c.from+' ← '+c.to).join('\n')+(checkOk(ch.container)?'':'\n⚠ رقم الحاوية مش مظبوط')))return;
+saving=true;try{const t=db.transaction(['movements','containers','photos','edits'],'readwrite'),ok=done(t);ok.catch(()=>{});
+const now=Date.now(),p=planEdit(await req(t.objectStore('movements').getAll()),m.id,ch);
+if(p.error)say(p.error);else{for(const x of p.movements)t.objectStore('movements').put(x.id===m.id?{...x,editedAt:now}:x);
+for(const c of p.containers)c.visits?t.objectStore('containers').put(c):t.objectStore('containers').delete(c.no);
+for(const x of photos)t.objectStore('photos').add(x);t.objectStore('edits').add({movementId:m.id,at:now,changes:p.changes});await ok;
+closeEdit();all=await req(db.transaction('movements').objectStore('movements').getAll());draw();$('out').prepend(el('p','✅ التعديل اتحفظ.'));await refresh()}}
+catch(x){say('❌ التعديل ما اتحفظش. جرب تاني.')}saving=false};
+function planDelete(list,id){const m=list.find(x=>x.id===id);if(!m)return{error:'العملية مش موجودة.'};
+const gone=m.type==='in'?list.filter(x=>x.visitId===m.visitId):[m],left=list.filter(x=>x.container===m.container&&!gone.includes(x)),ins=left.filter(x=>x.type==='in').sort((a,b)=>a.at-b.at);
+let open=null;const renum=[];for(let i=0;i<ins.length;i++){const a=ins[i],o=left.find(x=>x.type==='out'&&x.visitId===a.visitId);
+if(!o){if(i<ins.length-1)return{error:'ما ينفعش تحذف الخروج ده لأن فيه زيارة أحدث للحاوية.'};open=a.visitId}
+for(const x of[a,o])if(x&&x.visit!==i+1)renum.push({...x,visit:i+1})}
+return{gone,renum,container:{no:m.container,visits:ins.length,state:open?'inside':'outside',openVisitId:open}}}
+const askYes=text=>new Promise(ok=>{$('askt').textContent=text;$('ask').hidden=false;$('no2').focus();const end=v=>{$('ask').hidden=true;ok(v)};$('yes').onclick=()=>end(true);$('no2').onclick=()=>end(false)});
+async function remove(m){if(saving)return;const first=planDelete(all,m.id),note=t=>{$('out').prepend(el('p',t));scrollTo(0,0)};if(first.error)return note(first.error);
+if(!await askYes((first.gone.length>1?'هتحذف الدخول والخروج للزيارة دي':m.type==='in'?'هتحذف عملية الدخول':'هتحذف الخروج، والحاوية هترجع داخل الساحة')+'\n'+m.container+'\nمتأكد؟'))return;
+saving=true;try{const t=db.transaction(['movements','containers','photos','edits'],'readwrite'),ok=done(t);ok.catch(()=>{});
+const p=planDelete(await req(t.objectStore('movements').getAll()),m.id);
+if(p.error)note(p.error);else{for(const x of p.gone)t.objectStore('movements').delete(x.id);for(const x of p.renum)t.objectStore('movements').put(x);
+p.container.visits?t.objectStore('containers').put(p.container):t.objectStore('containers').delete(p.container.no);
+t.objectStore('edits').add({movementId:m.id,at:Date.now(),changes:[{field:'حذف',from:m.container,to:''}],deleted:p.gone});await ok;
+all=await req(db.transaction('movements').objectStore('movements').getAll());draw();note('🗑️ اتحذف.');await refresh()}}
+catch(x){note('❌ الحذف ما تمش. جرب تاني.')}saving=false}
+window.addEventListener('hashchange',()=>{if(!$('ask').hidden)$('no2').click()});
 openDB().then(d=>{db=d;if(!$('rep').hidden)openReport();if(!$('log').hidden)openLog(searching);return refresh()}).catch(()=>$('s5').textContent='تعذر فتح البيانات');
 </script></body></html>
