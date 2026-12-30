@@ -25,6 +25,7 @@ label{display:block;margin-top:12px}input,select{width:100%;margin-top:4px;paddi
 .act{display:block;width:100%;margin-top:10px;padding:14px;border-radius:14px;background:var(--y);color:#08111f}.act.wa{background:var(--in)}#custom[hidden]{display:none}
 .log{display:block;margin-top:8px;color:var(--mut)}#ed[hidden],#out[hidden],#q[hidden]{display:none}
 #ask{position:fixed;inset:0;z-index:9;background:#000a;display:grid;place-items:center;padding:24px}#ask[hidden]{display:none}#ask div{background:var(--card);border-radius:18px;padding:20px;width:100%;max-width:340px;text-align:center;white-space:pre-line}#ask button{width:45%;margin:4px;padding:14px;border-radius:12px;border:1px solid var(--line)}#yes{background:#e5484d;color:#fff}.del{border-color:#e5484d}
+#warn[hidden]{display:none}
 </style></head><body><main>
 <section id="home">
 <h1>YARD <span>SCAN</span></h1>
@@ -36,7 +37,7 @@ label{display:block;margin-top:12px}input,select{width:100%;margin-top:4px;paddi
 <div class="menu"><button data-s="8"><i>📋</i>سجل الحركات</button><button data-s="8"><i>🔎</i>البحث عن حاوية</button><button data-s="9"><i>📊</i>التقارير</button><button data-s="11"><i>💾</i>النسخ والاستعادة</button><button data-s="0"><i>⚙️</i>الإعدادات</button></div>
 </section>
 <section id="page" hidden><h2 id="title"></h2><p id="note"></p><form id="gate" hidden novalidate>
-<label class="shot">📷 صوّر رقم الحاوية<input type="file" id="cphoto" accept="image/*" capture="environment"></label><img id="cprev" alt="صورة رقم الحاوية" hidden><p id="msg" role="status"></p><small>نسخة 15</small>
+<label class="shot">📷 صوّر رقم الحاوية<input type="file" id="cphoto" accept="image/*" capture="environment"></label><img id="cprev" alt="صورة رقم الحاوية" hidden><p id="msg" role="status"></p><small>نسخة 16</small>
 <label>رقم الحاوية<input id="no" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="ABCU1234567"></label><p id="info"></p>
 <label class="shot">🚛 صوّر لوحة السيارة (اختياري)<input type="file" id="tphoto" accept="image/*" capture="environment"></label><img id="tprev" alt="صورة لوحة السيارة" hidden><p id="tmsg" role="status"></p>
 <label>رقم السيارة (اختياري)<input id="truck" autocomplete="off"></label>
