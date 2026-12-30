@@ -37,7 +37,7 @@ label{display:block;margin-top:12px}input,select{width:100%;margin-top:4px;paddi
 <div class="menu"><button data-s="8"><i>📋</i>سجل الحركات</button><button data-s="8"><i>🔎</i>البحث عن حاوية</button><button data-s="9"><i>📊</i>التقارير</button><button data-s="11"><i>💾</i>النسخ والاستعادة</button><button data-s="0"><i>⚙️</i>الإعدادات</button></div>
 </section>
 <section id="page" hidden><h2 id="title"></h2><p id="note"></p><form id="gate" hidden novalidate>
-<label class="shot">📷 صوّر رقم الحاوية<input type="file" id="cphoto" accept="image/*" capture="environment"></label><img id="cprev" alt="صورة رقم الحاوية" hidden><p id="msg" role="status"></p><small>نسخة 16</small>
+<label class="shot">📷 صوّر رقم الحاوية<input type="file" id="cphoto" accept="image/*" capture="environment"></label><img id="cprev" alt="صورة رقم الحاوية" hidden><p id="msg" role="status"></p><small>نسخة 17</small>
 <label>رقم الحاوية<input id="no" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="ABCU1234567"></label><p id="info"></p>
 <label class="shot">🚛 صوّر لوحة السيارة (اختياري)<input type="file" id="tphoto" accept="image/*" capture="environment"></label><img id="tprev" alt="صورة لوحة السيارة" hidden><p id="tmsg" role="status"></p>
 <label>رقم السيارة (اختياري)<input id="truck" autocomplete="off"></label>
@@ -58,7 +58,7 @@ label{display:block;margin-top:12px}input,select{width:100%;margin-top:4px;paddi
 <button type="button" class="act" id="dl">⬇️ نزّل التقرير (Excel)</button><button type="button" class="act wa" id="wf">📎 ابعت الملف على واتساب</button><button type="button" class="act wa" id="wt">💬 ابعت ملخص على واتساب</button><p id="rmsg" role="status"></p><div id="prev"></div></div>
 <div id="bak" hidden><p id="last"></p><button type="button" class="act" id="bmake">💾 اعمل نسخة احتياطية (ZIP)</button><p>ارفع الملف على Google Drive، عشان لو الموبايل ضاع أو باظ.</p>
 <label class="shot">♻️ استرجع من ملف ZIP<input type="file" id="bfile" accept=".zip,application/zip"></label><p id="bmsg" role="status"></p></div>
-<div id="tools" hidden><button class="wide back" id="test">فحص قاعدة البيانات</button><p id="res" role="status"></p></div><button class="back">رجوع للرئيسية</button></section>
+<div id="tools" hidden><button class="wide back" id="test">فحص قاعدة البيانات</button><p id="res" role="status"></p><p id="off"></p></div><button class="back">رجوع للرئيسية</button></section>
 </main>
 <div id="ask" hidden role="dialog" aria-modal="true"><div><p id="askt"></p><button type="button" id="yes">نعم</button><button type="button" id="no2">لا</button></div></div><script>
 const $=i=>document.getElementById(i);
@@ -279,5 +279,11 @@ try{const j=readBackup(await f.arrayBuffer()),now=await req(db.transaction('move
 if(!await askYes('النسخة بتاريخ '+when(j.at)+'\n'+j.movements.length+' حركة، '+j.photos.length+' صورة\n\nهتمسح البيانات الحالية ('+now+' حركة) وتحط النسخة مكانها.\nمتأكد؟'))return say('اتلغى، ما اتغيرش حاجة.');
 saving=true;const t=db.transaction(STORES,'readwrite'),ok=done(t);ok.catch(()=>{});for(const n of STORES){const st=t.objectStore(n);st.clear();for(const x of j[n])st.put(x)}await ok;say('✅ رجعت '+j.movements.length+' حركة.');await refresh()}
 catch(x){say('❌ ما اتسترجعش حاجة: '+x.message)}saving=false};
+async function offline(){const el_=$('off');if(!('serviceWorker'in navigator))return el_.textContent='المتصفح ده ما بيدعمش الشغل من غير نت.';
+try{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;el_.textContent='✅ التطبيق جاهز يفتح من غير نت. بيجهز قراءة الرقم…';
+if(!navigator.serviceWorker.controller)await new Promise(ok=>navigator.serviceWorker.addEventListener('controllerchange',ok,{once:true}));
+await getOcr();el_.textContent='✅ التطبيق وقراءة الرقم جاهزين من غير نت.'}
+catch(x){el_.textContent=navigator.serviceWorker.controller?'✅ التطبيق يفتح من غير نت. ⚠ قراءة الرقم لسه ما اتحملتش، افتحه مرة وإنت على النت.':'⚠ لسه مش جاهز من غير نت، افتحه مرة وإنت على النت.'}}
+offline();
 openDB().then(d=>{db=d;if(!$('rep').hidden)openReport();if(!$('log').hidden)openLog(searching);return refresh()}).catch(()=>$('s5').textContent='تعذر فتح البيانات');
 </script></body></html>
