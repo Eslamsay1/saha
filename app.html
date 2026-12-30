@@ -31,12 +31,12 @@ label{display:block;margin-top:12px}input,select{width:100%;margin-top:4px;paddi
 <div class="menu"><button data-s="8"><i>📋</i>سجل الحركات</button><button data-s="8"><i>🔎</i>البحث عن حاوية</button><button data-s="9"><i>📊</i>التقارير</button><button data-s="11"><i>💾</i>النسخ والاستعادة</button><button data-s="0"><i>⚙️</i>الإعدادات</button></div>
 </section>
 <section id="page" hidden><h2 id="title"></h2><p id="note"></p><form id="gate" hidden novalidate>
-<label class="shot">📷 صوّر رقم الحاوية<input type="file" id="cphoto" accept="image/*" capture="environment"></label><img id="cprev" alt="صورة رقم الحاوية" hidden>
+<label class="shot">📷 صوّر رقم الحاوية<input type="file" id="cphoto" accept="image/*" capture="environment"></label><img id="cprev" alt="صورة رقم الحاوية" hidden><p id="msg" role="status"></p><small>نسخة 6</small>
 <label>رقم الحاوية<input id="no" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="ABCU1234567"></label><p id="info"></p>
 <label>رقم السيارة<input id="truck" autocomplete="off"></label>
 <label>حالة الحاوية<select id="cond"><option value="">اختار الحالة</option><option value="sound">سليمة</option><option value="damaged">مدمجة / بها تلف</option></select></label>
 <label>نوع الحاوية<select id="kind"><option value="">اختار النوع</option><option>20GP</option><option>40GP</option><option>40HC</option><option>45HC</option><option>أخرى</option></select></label>
-<button class="back">راجع واحفظ</button><p id="msg" role="status"></p></form>
+<button class="back">راجع واحفظ</button></form>
 <div id="tools" hidden><button class="wide back" id="test">فحص قاعدة البيانات</button><p id="res" role="status"></p></div><button class="back">رجوع للرئيسية</button></section>
 </main><script>
 const $=i=>document.getElementById(i);
@@ -91,9 +91,15 @@ function pick(text){const L={0:'O',1:'I',5:'S',8:'B',2:'Z'},D={O:'0',Q:'0',D:'0'
 for(let i=0;i+11<=t.length;i++){const n=[...t.slice(i,i+11)].map((ch,j)=>(j<4?L[ch]:D[ch])||ch).join('');if(!/^[A-Z]{3}[UJZ]\d{7}$/.test(n))continue;if(checkOk(n))return n;first=first||n}return first}
 function getOcr(){return ocr||(ocr=(async()=>{if(!window.Tesseract)await new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';x.onload=ok;x.onerror=()=>{x.remove();no()};document.head.append(x)});
 const w=await Tesseract.createWorker('eng');await w.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',tessedit_pageseg_mode:'11'});return w})().catch(e=>{ocr=null;throw e}))}
+function prep(b,size){const k=size/Math.max(b.width,b.height),c=document.createElement('canvas'),W=c.width=Math.round(b.width*k),H=c.height=Math.round(b.height*k),x=c.getContext('2d');x.drawImage(b,0,0,W,H);
+const im=x.getImageData(0,0,W,H),d=im.data,g=new Uint8Array(W*H),v=new Uint8Array(9);for(let i=0;i<g.length;i++)g[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];
+for(let y=0;y<H;y++)for(let X=0;X<W;X++){let j=0;for(let dy=-1;dy<2;dy++)for(let dx=-1;dx<2;dx++)v[j++]=g[Math.min(H-1,Math.max(0,y+dy))*W+Math.min(W-1,Math.max(0,X+dx))];v.sort();const i=(y*W+X)*4;d[i]=d[i+1]=d[i+2]=v[4]}
+x.putImageData(im,0,0);return c}
 async function readNo(file,me){const say=m=>{if(me===shot)$('msg').textContent=m};if($('no').value&&$('no').value!==auto)return;$('no').value=auto='';$('info').textContent='';say('🔍 بقرأ الرقم… أول مرة ممكن تاخد وقت، وتقدر تكتبه بإيدك.');
-try{const b=await createImageBitmap(file),k=Math.min(2,1800/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;const x=c.getContext('2d');x.filter='grayscale(1) contrast(1.6)';x.drawImage(b,0,0,c.width,c.height);
-const n=pick((await(await getOcr()).recognize(c)).data.text);if(me!==shot||$('no').value)return;if(!n)return say('⚠ ما عرفتش أقرا الرقم. قرّب وصوّر تاني، أو اكتبه بإيدك.');
+try{const b=await createImageBitmap(file),w=await getOcr();let n='';
+for(const[size,mode]of[[1200,'6'],[900,'11'],[600,'11'],[1800,'6']]){if(me!==shot||$('no').value)return;await w.setParameters({tessedit_pageseg_mode:mode});
+const got=pick((await w.recognize(prep(b,size))).data.text);n=n||got;if(checkOk(got)){n=got;break}}
+if(me!==shot||$('no').value)return;if(!n)return say('⚠ ما عرفتش أقرا الرقم. قرّب وصوّر تاني، أو اكتبه بإيدك.');
 $('no').value=auto=n;say(checkOk(n)?'✓ اتقرا الرقم، راجعه على الحاوية.':'⚠ الرقم المقروء مش مظبوط، راجعه وصلّحه.');$('no').oninput()}
 catch(e){say('⚠ القراءة مش متاحة دلوقتي (محتاجة نت أول مرة). اكتب الرقم بإيدك.')}}
 const clearPhoto=()=>{shot++;photo=null;$('cprev').hidden=true};
