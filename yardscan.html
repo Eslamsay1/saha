@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14395c"><title>YARD SCAN</title>
+<style>
+:root{--bg:#eef2f6;--card:#fff;--ink:#14263a;--mut:#566b82;--line:#d3dde7;--pri:#14395c;--on:#fff;--in:#1f6f54;--out:#8a5a12}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1823;--card:#182636;--ink:#e9f0f7;--mut:#9db0c4;--line:#2b4055;--pri:#8fc2ee;--on:#0e1823;--in:#86d3b4;--out:#e8bd72;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:760px;margin:auto;padding:16px}h1{margin:0;font-size:28px;direction:ltr;text-align:right}p{margin:0 0 14px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat,button{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;color:inherit}
+.stat b{display:block;font-size:30px}.stat span{color:var(--mut);font-size:14px}.wide{grid-column:1/-1}
+button{font:700 17px system-ui,sans-serif;min-height:92px;cursor:pointer}button i{display:block;font-style:normal;font-size:30px}
+button.gi,button.go{background:var(--in);color:var(--on);min-height:120px}button.go{background:var(--out)}
+button:focus-visible{outline:3px solid var(--pri);outline-offset:2px}h2{font-size:18px;margin:22px 0 10px}
+.back{min-height:48px;width:100%;background:var(--pri);color:var(--on)}
+</style></head><body><main>
+<section id="home">
+<h1>YARD SCAN</h1><p>تسجيل وتتبع حركة الحاويات والسيارات</p>
+<div class="grid">
+<button class="gi" data-s="3"><i>📥</i>دخول حاوية</button><button class="go" data-s="3"><i>📤</i>خروج حاوية</button>
+<button data-s="8"><i>📋</i>سجل الحركات</button><button data-s="8"><i>🔎</i>البحث عن حاوية</button>
+<button data-s="9"><i>📊</i>التقارير</button><button data-s="11"><i>💾</i>النسخ والاستعادة</button>
+<button class="wide" data-s="0"><i>⚙️</i>الإعدادات</button>
+</div>
+<h2>الإحصائيات</h2>
+<div class="grid">
+<div class="stat wide"><b>—</b><span>حاويات في الساحة حالياً</span></div>
+<div class="stat"><b>—</b><span>دخول اليوم</span></div><div class="stat"><b>—</b><span>خروج اليوم</span></div>
+<div class="stat"><b>—</b><span>سليمة داخل الساحة</span></div><div class="stat"><b>—</b><span>مدمجة داخل الساحة</span></div>
+<div class="stat wide"><b>—</b><span>إجمالي الحركات</span></div>
+</div>
+</section>
+<section id="page" hidden><h2 id="title"></h2><p id="note"></p><button class="back">رجوع للرئيسية</button></section>
+</main><script>
+const $=i=>document.getElementById(i);
+function show(){const b=document.querySelector('button[data-s]:nth-of-type('+(+location.hash.slice(2))+')');
+$('home').hidden=!!b;$('page').hidden=!b;if(!b)return;
+$('title').textContent=b.lastChild.textContent;
+$('note').textContent=b.dataset.s==='0'?'الإعدادات هتتحدد مع المراحل الجاية.':'الشاشة دي هتشتغل في المرحلة '+b.dataset.s+'.';scrollTo(0,0)}
+document.querySelectorAll('button[data-s]').forEach((b,i)=>b.onclick=()=>location.hash='p'+(i+1));
+document.querySelector('.back').onclick=()=>location.hash='';
+addEventListener('hashchange',show);show();
+</script></body></html>
