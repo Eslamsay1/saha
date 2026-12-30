@@ -1,5 +1,5 @@
-const SHELL='yardscan-shell-v1',LIBS='yardscan-libs-v1';
-const FILES=['app.html','app.json','y192.png','y512.png'];
+const SHELL='yardscan-shell-v2',LIBS='yardscan-libs-v1';
+const FILES=['app.html','app.json','t192.png','t512.png'];
 const HOSTS=['cdn.jsdelivr.net','tessdata.projectnaptha.com','fonts.googleapis.com','fonts.gstatic.com'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(SHELL).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
