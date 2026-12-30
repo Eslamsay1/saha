@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d3a7a"><link rel="manifest" href="app.json">
+<link rel="icon" href="i192.png">
+<title>YARD SCAN</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a1020;--card:#141c31;--ink:#f4f6fb;--mut:#93a0bd;--line:#26314d;--y:#ffc53d;--in:#22d3a0;--out:#ff7a45;--pri:#ffc53d;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(120% 60% at 50% 0,#1d3a7a,var(--bg) 60%) fixed var(--bg);color:var(--ink);font:400 15px/1.6 Alexandria,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:520px;margin:auto;padding:18px}h1{margin:0;font-weight:900;font-size:22px;letter-spacing:4px;direction:ltr;text-align:center}h1 span{color:var(--y)}
+.ring{width:220px;height:220px;margin:22px auto;border-radius:50%;background:conic-gradient(var(--y) 0 70%,var(--line) 0 85%,var(--y) 0);display:grid;place-content:center;text-align:center;position:relative;isolation:isolate}
+.ring::before{content:"";position:absolute;inset:10px;border-radius:50%;background:var(--bg);z-index:-1}.ring b{font-size:64px;font-weight:900;line-height:1.1}.ring span{color:var(--mut);font-size:13px}
+.row{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-bottom:20px}.row b,.pair b{display:block;font-size:22px}.row span,.pair span{color:var(--mut);font-size:12px}
+.pair{display:grid;grid-template-columns:1fr 1fr;text-align:center;margin-bottom:8px}
+button{font:700 16px Alexandria,system-ui,sans-serif;color:inherit;cursor:pointer;border:0;background:none}button i{font-style:normal}
+.gate{display:grid;grid-template-columns:1fr 1fr;gap:4px}.gate button{min-height:150px;color:#08111f;font-size:22px;font-weight:900}.gate i{display:block;font-size:44px;line-height:1.2}
+.gi{background:var(--in);border-radius:8px 40px 8px 40px}.go{background:var(--out);border-radius:40px 8px 40px 8px}
+.menu{margin-top:18px;background:var(--card);border-radius:24px;padding:4px 14px}.menu button{display:flex;align-items:center;gap:14px;width:100%;padding:15px 4px;border-bottom:1px solid var(--line);text-align:right}
+.menu button:last-child{border:0}.menu button::after{content:"‹";margin-inline-start:auto;color:var(--y);font-size:24px}.menu i{font-size:22px}
+button:focus-visible{outline:3px solid var(--y)}.back{width:100%;margin-top:12px;padding:14px;border-radius:16px;background:var(--y);color:#08111f}
+label{display:block;margin-top:12px}input,select{width:100%;margin-top:4px;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 17px Alexandria,system-ui,sans-serif}
+</style></head><body><main>
+<section id="home">
+<h1>YARD <span>SCAN</span></h1>
+<div class="ring"><b id="s0">—</b><span>حاوية في الساحة</span></div>
+<div class="pair"><div><b id="s3">—</b><span>سليمة</span></div><div><b id="s4">—</b><span>مدمجة</span></div></div>
+<div class="row"><div><b id="s1">—</b><span>دخول اليوم</span></div><div><b id="s2">—</b><span>خروج اليوم</span></div><div><b id="s5">—</b><span>كل الحركات</span></div></div>
+<div class="gate"><button class="gi" data-s="3"><i>↓</i>دخول</button><button class="go" data-s="3"><i>↑</i>خروج</button></div>
+<div class="menu"><button data-s="8"><i>📋</i>سجل الحركات</button><button data-s="8"><i>🔎</i>البحث عن حاوية</button><button data-s="9"><i>📊</i>التقارير</button><button data-s="11"><i>💾</i>النسخ والاستعادة</button><button data-s="0"><i>⚙️</i>الإعدادات</button></div>
+</section>
+<section id="page" hidden><h2 id="title"></h2><p id="note"></p><form id="gate" hidden novalidate>
+<label>رقم الحاوية<input id="no" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="ABCU1234567"></label><p id="info"></p>
+<label>رقم السيارة<input id="truck" autocomplete="off"></label>
+<label>حالة الحاوية<select id="cond"><option value="">اختار الحالة</option><option value="sound">سليمة</option><option value="damaged">مدمجة / بها تلف</option></select></label>
+<label>نوع الحاوية<select id="kind"><option value="">اختار النوع</option><option>20GP</option><option>40GP</option><option>40HC</option><option>45HC</option><option>أخرى</option></select></label>
+<button class="back">راجع واحفظ</button><p id="msg" role="status"></p></form>
+<div id="tools" hidden><button class="wide back" id="test">فحص قاعدة البيانات</button><p id="res" role="status"></p></div><button class="back">رجوع للرئيسية</button></section>
+</main><script>
+const $=i=>document.getElementById(i);
+let dir='in';
+function show(){const b=document.querySelectorAll('button[data-s]')[+location.hash.slice(2)-1];
+$('home').hidden=!!b;$('page').hidden=!b;if(!b)return;
+$('tools').hidden=b.dataset.s!=='0';const g=b.dataset.s==='3';$('gate').hidden=!g;if(g){dir=b.classList.contains('gi')?'in':'out';$('gate').reset();$('info').textContent=$('msg').textContent='';}$('title').textContent=b.lastChild.textContent;
+$('note').textContent=b.dataset.s==='3'?'':b.dataset.s==='0'?'الإعدادات هتتحدد مع المراحل الجاية.':'الشاشة دي هتشتغل في المرحلة '+b.dataset.s+'.';scrollTo(0,0)}
+document.querySelectorAll('button[data-s]').forEach((b,i)=>b.onclick=()=>location.hash='p'+(i+1));
+document.querySelector('#page>.back').onclick=()=>location.hash='';
+addEventListener('hashchange',show);show();
+
+const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const done=t=>new Promise((ok,no)=>{t.oncomplete=()=>ok();t.onabort=t.onerror=()=>no(t.error)});
+function openDB(){const r=indexedDB.open('yardscan',1);r.onupgradeneeded=()=>{const d=r.result,m=d.createObjectStore('movements',{keyPath:'id'});
+['container','visitId','truck','at','type'].forEach(k=>m.createIndex(k,k));
+d.createObjectStore('containers',{keyPath:'no'});
+d.createObjectStore('photos',{keyPath:'id'}).createIndex('movementId','movementId');
+d.createObjectStore('edits',{keyPath:'id',autoIncrement:true}).createIndex('movementId','movementId');
+d.createObjectStore('settings',{keyPath:'key'})};return req(r)}
+function stats(list,now){const day=t=>new Date(t).toDateString()===new Date(now).toDateString();
+const closed=new Set(list.filter(m=>m.type==='out').map(m=>m.visitId)),inside=list.filter(m=>m.type==='in'&&!closed.has(m.visitId));
+return[inside.length,list.filter(m=>m.type==='in'&&day(m.at)).length,list.filter(m=>m.type==='out'&&day(m.at)).length,inside.filter(m=>m.condition==='sound').length,inside.filter(m=>m.condition==='damaged').length,list.length]}
+let db;
+async function refresh(){const all=await req(db.transaction('movements').objectStore('movements').getAll());stats(all,Date.now()).forEach((v,i)=>$('s'+i).textContent=v)}
+$('test').onclick=async()=>{try{if(!db)throw new Error('مش مفتوحة');const key='__test',at=Date.now();
+let t=db.transaction(['settings','photos'],'readwrite');t.objectStore('settings').put({key,at});t.objectStore('photos').put({id:key,movementId:key,blob:new Blob(['ok'])});await done(t);
+t=db.transaction(['settings','photos']);const[a,p]=await Promise.all([req(t.objectStore('settings').get(key)),req(t.objectStore('photos').get(key))]);
+t=db.transaction(['settings','photos'],'readwrite');t.objectStore('settings').delete(key);t.objectStore('photos').delete(key);await done(t);
+if(a?.at!==at||p?.blob?.size!==2)throw new Error('القراءة مش مطابقة');
+const kept=await navigator.storage?.persist?.();$('res').textContent='✅ الحفظ والقراءة وحفظ الملفات شغالين. التخزين الدائم: '+(kept?'مفعّل':'لسه مش مفعّل')}
+catch(e){$('res').textContent='❌ الفحص فشل: '+e.message}};
+const clean=v=>v.toUpperCase().replace(/[^A-Z0-9]/g,'');
+function checkOk(n){if(!/^[A-Z]{4}\d{7}$/.test(n))return false;let x=10,v={};for(const l of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){if(x%11===0)x++;v[l]=x++}
+let t=0;for(let i=0;i<10;i++)t+=(i<4?v[n[i]]:+n[i])*2**i;return t%11%10===+n[10]}
+function plan(c,d,f,now,id){if(!f.container||!f.truck||!f.condition||!f.kind)return{error:'كمّل كل البيانات.'};
+if(d==='in'&&c?.state==='inside')return{error:'الحاوية دي موجودة في الساحة بالفعل. سجّل خروجها الأول.'};
+if(d==='out'&&c?.state!=='inside')return{error:'مفيش دخول مفتوح للحاوية دي.'};
+const visit=d==='in'?(c?.visits||0)+1:c.visits,visitId=d==='in'?id:c.openVisitId;
+return{movement:{id,visitId,visit,type:d,at:now,...f},container:{no:f.container,visits:visit,state:d==='in'?'inside':'outside',openVisitId:d==='in'?visitId:null}}}
+const uid=()=>crypto.randomUUID();
+const form=()=>({container:clean($('no').value),truck:$('truck').value.trim(),condition:$('cond').value,kind:$('kind').value});
+$('no').oninput=async()=>{const n=clean($('no').value);$('info').textContent='';if(n.length<11||!db)return;
+const c=await req(db.transaction('containers').objectStore('containers').get(n));let text=checkOk(n)?'':'⚠ رقم التأكيد مش مظبوط. ';
+if(c?.state==='inside'){const m=await req(db.transaction('movements').objectStore('movements').get(c.openVisitId));
+text+='داخل الساحة من '+new Date(m.at).toLocaleString('ar-EG')+'، سيارة '+m.truck+'، '+(m.condition==='sound'?'سليمة':'مدمجة')+'، '+m.kind;if(dir==='out')$('kind').value=m.kind}
+else text+=c?'خارج الساحة، زيارات سابقة: '+c.visits:'أول مرة تتسجل.';if(n===clean($('no').value))$('info').textContent=text};
+let saving=false;
+$('gate').onsubmit=async e=>{e.preventDefault();if(saving)return;const f=form(),say=m=>$('msg').textContent=m;if(!db)return say('قاعدة البيانات مش مفتوحة.');
+if(!confirm((dir==='in'?'تسجيل دخول':'تسجيل خروج')+'\nالحاوية: '+f.container+(checkOk(f.container)?'':' ⚠ الرقم مش مظبوط')+'\nالسيارة: '+f.truck+'\nالحالة: '+($('cond').selectedOptions?.[0]?.text||'')+'\nالنوع: '+f.kind))return;
+saving=true;try{const t=db.transaction(['movements','containers'],'readwrite'),ok=done(t);ok.catch(()=>{});
+const c=await req(t.objectStore('containers').get(f.container)),p=plan(c,dir,f,Date.now(),uid());
+if(p.error){say(p.error)}else{t.objectStore('movements').add(p.movement);t.objectStore('containers').put(p.container);await ok;
+$('gate').reset();$('info').textContent='';say('✅ اتحفظ '+(dir==='in'?'دخول':'خروج')+' '+f.container+' (الزيارة رقم '+p.movement.visit+')');await refresh()}}
+catch(x){say('❌ الحفظ فشل، البيانات ما اتسجلتش. جرب تاني.')}saving=false};
+openDB().then(d=>{db=d;return refresh()}).catch(()=>$('s5').textContent='تعذر فتح البيانات');
+</script></body></html>
