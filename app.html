@@ -22,6 +22,7 @@ button:focus-visible{outline:3px solid var(--y)}.back{width:100%;margin-top:12px
 label{display:block;margin-top:12px}input,select{width:100%;margin-top:4px;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 17px Alexandria,system-ui,sans-serif}
 .shot{text-align:center;padding:18px;border:2px dashed var(--y);border-radius:14px;cursor:pointer;font-weight:700}.shot input{position:absolute;opacity:0;width:1px;height:1px}#cprev,#tprev,#info img{display:block;max-width:100%;max-height:220px;margin:8px auto;border-radius:12px}#cprev[hidden],#tprev[hidden]{display:none}
 #filters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}#filters[hidden]{display:none}#filters label{margin:0;font-size:12px}#filters select,#filters input{font-size:13px;padding:8px}.card{background:var(--card);border-radius:14px;padding:12px;margin-top:10px;border-inline-start:5px solid var(--in)}.card.out{border-color:var(--out)}.card img{display:block;max-width:100%;max-height:220px;border-radius:10px}.mini{display:inline-block;margin:8px 0 0 8px;padding:8px 14px;border-radius:10px;border:1px solid var(--y)}h3{font-size:14px;color:var(--y);margin:18px 0 0}
+.act{display:block;width:100%;margin-top:10px;padding:14px;border-radius:14px;background:var(--y);color:#08111f}.act.wa{background:var(--in)}#custom[hidden]{display:none}
 </style></head><body><main>
 <section id="home">
 <h1>YARD <span>SCAN</span></h1>
@@ -32,7 +33,7 @@ label{display:block;margin-top:12px}input,select{width:100%;margin-top:4px;paddi
 <div class="menu"><button data-s="8"><i>📋</i>سجل الحركات</button><button data-s="8"><i>🔎</i>البحث عن حاوية</button><button data-s="9"><i>📊</i>التقارير</button><button data-s="11"><i>💾</i>النسخ والاستعادة</button><button data-s="0"><i>⚙️</i>الإعدادات</button></div>
 </section>
 <section id="page" hidden><h2 id="title"></h2><p id="note"></p><form id="gate" hidden novalidate>
-<label class="shot">📷 صوّر رقم الحاوية<input type="file" id="cphoto" accept="image/*" capture="environment"></label><img id="cprev" alt="صورة رقم الحاوية" hidden><p id="msg" role="status"></p><small>نسخة 11</small>
+<label class="shot">📷 صوّر رقم الحاوية<input type="file" id="cphoto" accept="image/*" capture="environment"></label><img id="cprev" alt="صورة رقم الحاوية" hidden><p id="msg" role="status"></p><small>نسخة 12</small>
 <label>رقم الحاوية<input id="no" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="ABCU1234567"></label><p id="info"></p>
 <label class="shot">🚛 صوّر لوحة السيارة (اختياري)<input type="file" id="tphoto" accept="image/*" capture="environment"></label><img id="tprev" alt="صورة لوحة السيارة" hidden><p id="tmsg" role="status"></p>
 <label>رقم السيارة (اختياري)<input id="truck" autocomplete="off"></label>
@@ -42,6 +43,11 @@ label{display:block;margin-top:12px}input,select{width:100%;margin-top:4px;paddi
 <div id="log" hidden><input id="q" autocomplete="off" aria-label="بحث">
 <div id="filters"><select id="ft"><option value="">دخول وخروج</option><option value="in">دخول</option><option value="out">خروج</option></select><select id="fc"><option value="">كل الحالات</option><option value="sound">سليمة</option><option value="damaged">مدمجة</option></select><select id="fk"><option value="">كل الأنواع</option><option>20GP</option><option>40GP</option><option>40HC</option><option>45HC</option><option>أخرى</option></select><label>من<input type="date" id="fa"></label><label>إلى<input type="date" id="fz"></label></div>
 <div id="out"></div></div>
+<div id="rep" hidden><label>الفترة<select id="rp"><option value="1">النهارده</option><option value="7">آخر 7 أيام</option><option value="m">الشهر ده</option><option value="c">من وقت لوقت</option><option value="">كل الفترة</option></select></label>
+<div id="custom" hidden><label>من<input type="datetime-local" id="ra"></label><label>إلى<input type="datetime-local" id="rz"></label></div>
+<label>النوع<select id="rt"><option value="">كل الزيارات</option><option value="inside">الموجود دلوقتي</option><option value="left">اللي خرج</option><option value="damaged">المدمج</option><option value="sound">السليم</option></select></label>
+<label>رقم حاوية أو سيارة (اختياري)<input id="rq" autocomplete="off"></label><p id="sum"></p>
+<button type="button" class="act" id="dl">⬇️ نزّل التقرير (Excel)</button><button type="button" class="act wa" id="wf">📎 ابعت الملف على واتساب</button><button type="button" class="act wa" id="wt">💬 ابعت ملخص على واتساب</button><p id="rmsg" role="status"></p><div id="prev"></div></div>
 <div id="tools" hidden><button class="wide back" id="test">فحص قاعدة البيانات</button><p id="res" role="status"></p></div><button class="back">رجوع للرئيسية</button></section>
 </main><script>
 const $=i=>document.getElementById(i);
@@ -49,7 +55,7 @@ let dir='in';
 function show(){const b=document.querySelectorAll('button[data-s]')[+location.hash.slice(2)-1];
 $('home').hidden=!!b;$('page').hidden=!b;if(!b)return;
 $('tools').hidden=b.dataset.s!=='0';const g=b.dataset.s==='3';$('gate').hidden=!g;if(g){dir=b.classList.contains('gi')?'in':'out';$('gate').reset();$('info').textContent=$('msg').textContent='';}$('title').textContent=b.lastChild.textContent;
-$('log').hidden=b.dataset.s!=='8';if(b.dataset.s==='8')openLog(b.textContent.includes('البحث'));$('note').textContent=b.dataset.s==='3'||b.dataset.s==='8'?'':b.dataset.s==='0'?'الإعدادات هتتحدد مع المراحل الجاية.':'الشاشة دي هتشتغل في المرحلة '+b.dataset.s+'.';scrollTo(0,0)}
+$('log').hidden=b.dataset.s!=='8';$('rep').hidden=b.dataset.s!=='9';if(b.dataset.s==='9')openReport();if(b.dataset.s==='8')openLog(b.textContent.includes('البحث'));$('note').textContent=b.dataset.s==='3'||b.dataset.s==='8'||b.dataset.s==='9'?'':b.dataset.s==='0'?'الإعدادات هتتحدد مع المراحل الجاية.':'الشاشة دي هتشتغل في المرحلة '+b.dataset.s+'.';scrollTo(0,0)}
 document.querySelectorAll('button[data-s]').forEach((b,i)=>b.onclick=()=>location.hash='p'+(i+1));
 document.querySelector('#page>.back').onclick=()=>location.hash='';
 addEventListener('hashchange',show);show();
@@ -149,5 +155,34 @@ if(list.length>100)out.append(el('p','ظاهر أحدث 100 حركة، حدد ا
 async function openLog(search){searching=search;$('q').value='';$('filters').hidden=search;$('q').placeholder=search?'مثال: 3054383':'بحث برقم الحاوية أو السيارة';$('out').replaceChildren();
 if(!db)return $('out').append(el('p','استنى لحظة وافتحها تاني.'));all=await req(db.transaction('movements').objectStore('movements').getAll());draw()}
 for(const id of['q','ft','fc','fk','fa','fz'])$(id).oninput=draw;
-openDB().then(d=>{db=d;if(!$('log').hidden)openLog(searching);return refresh()}).catch(()=>$('s5').textContent='تعذر فتح البيانات');
+let data=[],report={rows:[],totals:{}};
+function visits(list){const outs=new Map(list.filter(m=>m.type==='out').map(m=>[m.visitId,m]));return list.filter(m=>m.type==='in').sort((a,b)=>b.at-a.at).map(i=>({in:i,out:outs.get(i.visitId)}))}
+function build(list,type,q,a,z,now){const hit=t=>t>=a&&t<=z,all=visits(list);
+const rows=all.filter(v=>(type==='inside'?!v.out:hit(v.in.at)||(v.out&&hit(v.out.at)))&&(type!=='left'||(v.out&&hit(v.out.at)))&&(type!=='damaged'||v.in.condition==='damaged'||v.out?.condition==='damaged')&&(type!=='sound'||(v.out||v.in).condition==='sound')&&(match(v.in,q)||(v.out&&match(v.out,q))));
+return{rows,totals:{in:rows.filter(v=>hit(v.in.at)).length,out:rows.filter(v=>v.out&&hit(v.out.at)).length,inside:all.filter(v=>!v.out).length,damaged:rows.filter(v=>(v.out||v.in).condition==='damaged').length}}}
+function range(){const p=$('rp').value,n=new Date(),day=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+if(p==='1')return[+day,Infinity];if(p==='7'){day.setDate(day.getDate()-6);return[+day,Infinity]}if(p==='m')return[+new Date(n.getFullYear(),n.getMonth(),1),Infinity];
+if(p==='c')return[$('ra').value?+new Date($('ra').value):0,$('rz').value?+new Date($('rz').value)+59999:Infinity];return[0,Infinity]}
+const cond=m=>m?(m.condition==='sound'?'سليمة':'مدمجة'):'',day=t=>t?new Date(t).toLocaleDateString('en-GB'):'',time=t=>t?new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';
+const periodName=()=>$('rp').value==='c'?'من '+($('ra').value.replace('T',' ')||'البداية')+' إلى '+($('rz').value.replace('T',' ')||'دلوقتي'):$('rp').selectedOptions[0].text;
+function totalsText(){const t=report.totals;return'دخول: '+t.in+' | خروج: '+t.out+' | في الساحة دلوقتي: '+t.inside+' | مدمج: '+t.damaged}
+function csv(){const cell=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+const rows=[['تقرير YARD SCAN',new Date().toLocaleString('en-GB')],['الفترة',periodName()],[totalsText()],['رقم الحاوية','النوع','تاريخ الدخول','وقت الدخول','سيارة الدخول','حالة الدخول','تاريخ الخروج','وقت الخروج','سيارة الخروج','حالة الخروج','الوضع','مدة البقاء'],
+...report.rows.map(({in:i,out:o})=>[i.container,o?.kind||i.kind,day(i.at),time(i.at),i.truck,cond(i),day(o?.at),time(o?.at),o?.truck,cond(o),o?'خارج':'داخل',span((o?o.at:Date.now())-i.at)])];
+return'\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')}
+function drawReport(){$('custom').hidden=$('rp').value!=='c';const[a,z]=range();report=build(data,$('rt').value,$('rq').value,a,z,Date.now());$('sum').textContent=report.rows.length+' زيارة · '+totalsText();$('rmsg').textContent='';
+const p=$('prev');p.replaceChildren();for(const{in:i,out:o}of report.rows.slice(0,50)){const d=el('div','','card'+(o?' out':''));d.append(el('b',i.container),el('div','دخول: '+when(i.at)+' · '+cond(i)),el('div',o?'خروج: '+when(o.at)+' · '+cond(o):'لسه في الساحة'));p.append(d)}
+if(report.rows.length>50)p.append(el('p','المعاينة أول 50، الملف فيه الكل.'))}
+async function openReport(){data=[];drawReport();if(!db)return $('rmsg').textContent='استنى لحظة وافتحها تاني.';data=await req(db.transaction('movements').objectStore('movements').getAll());drawReport()}
+for(const id of['rp','rt','rq','ra','rz'])$(id).oninput=drawReport;
+const fileName=()=>'yardscan-'+new Date().toLocaleString('sv').replace(/[: ]/g,'-')+'.csv';
+const none=()=>!report.rows.length&&($('rmsg').textContent='مفيش بيانات في الاختيار ده.',true);
+function save(){const u=URL.createObjectURL(new Blob([csv()],{type:'text/csv;charset=utf-8'})),a=el('a');a.href=u;a.download=fileName();a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+$('dl').onclick=()=>{if(none())return;save();$('rmsg').textContent='الملف نزل في التنزيلات.'};
+$('wf').onclick=async()=>{if(none())return;const file=new File([csv()],fileName(),{type:'text/csv'});
+if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'تقرير YARD SCAN'})}catch(e){if(e.name!=='AbortError'){save();$('rmsg').textContent='المشاركة ما اشتغلتش. الملف نزل، ابعته من واتساب كمستند.'}}}
+else{save();$('rmsg').textContent='الموبايل ما بيدعمش إرسال الملف من هنا. الملف نزل، ابعته من واتساب كمستند.'}};
+$('wt').onclick=()=>{if(none())return;const lines=report.rows.slice(0,30).map(({in:i,out:o})=>i.container+' - '+(o?'خرجت '+day(o.at)+' '+time(o.at):'في الساحة من '+day(i.at)+' '+time(i.at))+(cond(o||i)==='مدمجة'?' (مدمجة)':''));
+const text=['تقرير YARD SCAN - '+periodName(),totalsText(),'',...lines,report.rows.length>30?'وباقي '+(report.rows.length-30)+' في الملف':''].join('\n').trim();window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank')};
+openDB().then(d=>{db=d;if(!$('rep').hidden)openReport();if(!$('log').hidden)openLog(searching);return refresh()}).catch(()=>$('s5').textContent='تعذر فتح البيانات');
 </script></body></html>
