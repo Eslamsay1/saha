@@ -38,7 +38,7 @@ label{display:block;margin-top:12px}input,select{width:100%;margin-top:4px;paddi
 <div class="menu"><button data-s="8"><i>📋</i>سجل الحركات</button><button data-s="8"><i>🔎</i>البحث عن حاوية</button><button data-s="9"><i>📊</i>التقارير</button><button data-s="11"><i>💾</i>النسخ والاستعادة</button><button data-s="0"><i>⚙️</i>الإعدادات</button></div>
 </section>
 <section id="page" hidden><h2 id="title"></h2><p id="note"></p><form id="gate" hidden novalidate>
-<label class="shot">📷 صوّر رقم الحاوية<input type="file" id="cphoto" accept="image/*" capture="environment"></label><img id="cprev" alt="صورة رقم الحاوية" hidden><p id="msg" role="status"></p><small>نسخة 18</small>
+<label class="shot">📷 صوّر رقم الحاوية<input type="file" id="cphoto" accept="image/*" capture="environment"></label><img id="cprev" alt="صورة رقم الحاوية" hidden><p id="msg" role="status"></p><small>نسخة 19</small>
 <label>رقم الحاوية<input id="no" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="ABCU1234567"></label><p id="info"></p>
 <label class="shot">🚛 صوّر لوحة السيارة (اختياري)<input type="file" id="tphoto" accept="image/*" capture="environment"></label><img id="tprev" alt="صورة لوحة السيارة" hidden><p id="tmsg" role="status"></p>
 <label>الخط الملاحي (اختياري)<input id="line" list="lines" autocomplete="off" placeholder="اكتب أو اختار"></label><datalist id="lines"></datalist>
@@ -291,7 +291,9 @@ const LINES='MSC,Maersk,CMA CGM,COSCO,Hapag-Lloyd,ONE,Evergreen,HMM,ZIM,Yang Min
 const PREFIX={MSC:'MSCU MEDU MSMU',Maersk:'MAEU MSKU MRKU MRSU MNBU',"CMA CGM":'CMAU CGMU ECMU',"Hapag-Lloyd":'HLCU HLXU HLBU HAMU',COSCO:'COSU CBHU CSNU CCLU',OOCL:'OOLU OOCU',ONE:'ONEU',Evergreen:'EGHU EGSU EISU EMCU',HMM:'HMMU HDMU',"Yang Ming":'YMLU YMMU',ZIM:'ZIMU ZCSU',"Wan Hai":'WHLU WHSU',PIL:'PCIU'};
 for(const n of LINES){const o=document.createElement('option');o.value=n;$('lines').append(o)}
 const canon=v=>{v=v.trim();return LINES.find(n=>n.toLowerCase()===v.toLowerCase())||v};
-let autoLine='';function suggest(n){const box=$('line');if(box.value&&box.value!==autoLine)return;box.value=autoLine=Object.keys(PREFIX).find(k=>PREFIX[k].split(' ').includes(n.slice(0,4)))||''}
+let autoLine='';async function suggest(n){const box=$('line'),p=n.slice(0,4);if(box.value&&box.value!==autoLine)return;box.value=autoLine='';if(p.length<4)return;
+let line='';if(db){const l=await req(db.transaction('movements').objectStore('movements').index('container').getAll(IDBKeyRange.bound(p,p+'\uffff')));line=l.filter(m=>m.line).sort((a,b)=>b.at-a.at)[0]?.line||''}
+line=line||Object.keys(PREFIX).find(k=>PREFIX[k].split(' ').includes(p))||'';if(clean($('no').value).slice(0,4)===p&&(!box.value||box.value===autoLine))box.value=autoLine=line}
 const lineOk=(m,id)=>!$(id).value||m.line===$(id).value;
 function fillLines(id,list){const keep=$(id).value,opts=['',...[...new Set(list.map(m=>m.line).filter(Boolean))].sort()].map(v=>new Option(v||'كل الخطوط الملاحية',v));$(id).replaceChildren(...opts);$(id).value=opts.some(o=>o.value===keep)?keep:''}
 openDB().then(d=>{db=d;if(!$('rep').hidden)openReport();if(!$('log').hidden)openLog(searching);return refresh()}).catch(()=>$('s5').textContent='تعذر فتح البيانات');
